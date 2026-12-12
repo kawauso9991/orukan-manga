@@ -22,6 +22,12 @@
   <meta name="twitter:image:alt" content="『オルカンに勝てん！』全107ページ、Webで無料で読めます">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/front.css">
+  <style>
+    .btn-motion { color: var(--cream); border: 1px solid #e7b46ab3; background: #e7b46a13; }
+    .btn-motion .btn-label span { color: var(--lamp); padding-right: .3em; }
+    .btn-motion .btn-note { color: var(--cream-dim); }
+    .btn-motion:hover { background: #e7b46a24; border-color: var(--lamp); }
+  </style>
 
   <!--
     ▼ リンク先の設定
@@ -75,6 +81,10 @@
           </a>
           <a class="btn btn-quiet" id="restart-link" data-page="1" href="read.html#p=1" hidden>
             <span class="btn-label">最初から読む</span>
+          </a>
+          <a class="btn btn-motion" id="motion-link" href="assets/theater/">
+            <span class="btn-label"><span aria-hidden="true">▶</span> 動くシアターで見る</span>
+            <span class="btn-note">序章と第1章を声と動きで。約4分15秒・日本語字幕つき。</span>
           </a>
           <a class="btn btn-secondary" data-pdf href="https://github.com/kawauso9991/orukan-manga/releases/download/v19/orukan-v19-high-quality.pdf" download>
             <span class="btn-label">高画質PDFをダウンロード</span>
