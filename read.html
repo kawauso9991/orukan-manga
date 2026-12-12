@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#f6f4ed">
   <meta name="description" content="kawauso 作『オルカンに勝てん！』全107ページを、縦スクロールで読めます。">
   <title>オルカンに勝てん！｜kawauso</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="assets/study/mark.svg">
+  <style>.study-jump{display:inline-flex;color:var(--accent,#08675b);font-size:.88rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;line-height:1.6;padding:4px 0}.contents-dialog .study-jump{padding:12px 0}</style>
   <link rel="stylesheet" href="assets/reader.css?v=mobile-close-1">
   <link rel="stylesheet" href="assets/desktop-controls.css?v=fs-door-1">
   <link rel="stylesheet" href="assets/desktop-reader.css?v=pc-normal-2">
   <link rel="stylesheet" href="assets/reader-door.css?v=fs-door-2">
-  <script type="module" src="assets/reader.mjs?v=smooth-turn-local-1"></script>
+  <script type="module" src="assets/reader.mjs?v=study-entry-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#reader">本文へ進む</a>
@@ -35,7 +36,7 @@
   <nav class="reader-toolbar" aria-label="読書ナビゲーション" id="reader-toolbar" hidden>
     <div class="toolbar-inner">
       <div id="toolbar-navigation-home">
-      <div id="reading-status" class="reading-status"><a class="reader-front-link" href="index.html">オルカンに勝てん！</a><span id="current-position">1 / 107 ページ</span><span id="current-chapter">表紙</span><span class="reader-author">kawauso</span></div>
+      <div id="reading-status" class="reading-status"><a class="reader-front-link" href="index.html">オルカンに勝てん！</a><span id="current-position">1 / 107 ページ</span><span id="current-chapter">表紙</span><span class="reader-author">kawauso</span><a class="study-jump" id="study-now" href="learn.html">学習版・付箋へ ↗</a></div>
       <div id="navigation-controls" class="toolbar-controls">
         <button type="button" id="previous" aria-label="前のページ">← 前へ</button>
         <form id="page-form" class="page-form">
@@ -92,6 +93,7 @@
   <dialog id="contents-dialog" class="contents-dialog" aria-labelledby="contents-title">
     <div class="dialog-heading"><div><p class="eyebrow">全107ページ</p><h2 id="contents-title">目次</h2></div><button type="button" id="close-contents" aria-label="目次を閉じる">閉じる ×</button></div>
     <div class="chapter-select"><label for="chapter-select">章を選ぶ</label><select id="chapter-select"><option value="">章・資料を選択…</option></select></div>
+    <a class="study-jump" id="study-toc" href="learn.html">このページを学習版で開く（付箋・資料・音声）</a>
     <nav aria-label="すべての章と資料"><ol id="contents-list"></ol></nav>
   </dialog>
 

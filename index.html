@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ed">
   <title>オルカンに勝てん！｜kawauso の投資まんが</title>
-  <meta name="description" content="kawauso 作の投資まんが『オルカンに勝てん！』全107ページ。Webで無料で読めます。">
+  <meta name="description" content="投資まんが『オルカンに勝てん！』全107ページを無料公開。吹き出しから資料を探し、投資の仕組みを9つの実験で試せます。吹き出しで声が出る動く漫画も。">
   <meta property="og:title" content="オルカンに勝てん！">
-  <meta property="og:description" content="投資で勝つって、どういうこと？ 全107ページの投資まんが。Webで無料で読めます。">
+  <meta property="og:description" content="投資で勝つって、どういうこと？ 全107ページの無料まんが。吹き出しから調べる学習版と、吹き出しで声が出る動く漫画も。">
   <meta property="og:type" content="book">
   <meta property="og:url" content="https://kawauso9991.github.io/orukan-manga/">
   <meta property="og:image" content="https://kawauso9991.github.io/orukan-manga/assets/orukan-ogp.png">
@@ -17,10 +17,11 @@
   <meta property="og:image:alt" content="『オルカンに勝てん！』全107ページ、Webで無料で読めます">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="オルカンに勝てん！">
-  <meta name="twitter:description" content="投資で勝つって、どういうこと？ 全107ページの投資まんが。Webで無料で読めます。">
+  <meta name="twitter:description" content="投資で勝つって、どういうこと？ 全107ページの無料まんが。吹き出しから調べる学習版と、吹き出しで声が出る動く漫画も。">
   <meta name="twitter:image" content="https://kawauso9991.github.io/orukan-manga/assets/orukan-ogp.png">
   <meta name="twitter:image:alt" content="『オルカンに勝てん！』全107ページ、Webで無料で読めます">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="assets/study/mark.svg">
+  <link rel="stylesheet" href="assets/study/front-extra.css">
   <link rel="stylesheet" href="assets/front.css">
   <style>
     .btn-motion { color: var(--cream); border: 1px solid #e7b46ab3; background: #e7b46a13; }
@@ -82,21 +83,38 @@
           <a class="btn btn-quiet" id="restart-link" data-page="1" href="read.html#p=1" hidden>
             <span class="btn-label">最初から読む</span>
           </a>
+          <a class="btn study-start" href="learn.html" id="study-start">
+            <span class="btn-label" id="study-resume">学びながら読む　→</span>
+            <span class="btn-note">吹き出しから解説へ。付箋を貼って、実験や復習も。</span>
+          </a>
           <a class="btn btn-motion" id="comic-link" href="assets/motion-comic/">
             <span class="btn-label"><span aria-hidden="true">♫</span> 動く漫画で読む</span>
             <span class="btn-note">序章・第1章。吹き出しを押すと声が出ます。自動送りもできます。</span>
           </a>
-          <a class="btn btn-motion" id="motion-link" href="assets/theater/">
-            <span class="btn-label"><span aria-hidden="true">▶</span> 動くシアターで見る</span>
-            <span class="btn-note">序章と第1章を声と動きで。約4分15秒・日本語字幕つき。</span>
-          </a>
           <a class="btn btn-secondary" data-pdf href="https://github.com/kawauso9991/orukan-manga/releases/download/v19/orukan-v19-high-quality.pdf" download>
             <span class="btn-label">高画質PDFをダウンロード</span>
-            <span class="btn-note">全107ページの高画質PDF（<span data-pdf-size>約315.2MB</span>）。保存してじっくり読みたい方へ。</span>
+            <span class="btn-note">全107ページの高画質PDF（<span data-pdf-size>約315.2MB</span>）。保存して読みたい方へ。</span>
           </a>
         </div>
       </div>
     </section>
+
+    <section id="explore" aria-labelledby="explore-label">
+      <h2 class="section-title" id="explore-label">今度は、どこから読む？</h2>
+      <div class="scenes">
+        <a href="learn.html#p=7&amp;view=lab&amp;lab=test"><span class="crop"><img src="pages/normal/p007.webp" alt="" loading="lazy"></span><small>実験　／　P.7</small><strong>その線、明日も引ける？</strong>チャートの先を隠して、慧の挑戦を追体験。</a>
+        <a href="learn.html#p=53&amp;view=lab&amp;lab=cash"><span class="crop"><img src="pages/normal/p053-v10.webp" alt="" loading="lazy"></span><small>実験　／　P.53</small><strong>修理代、間に合う？</strong>美奈と一緒に、来月の支払いを考える。</a>
+        <a href="learn.html#p=4&amp;view=again&amp;pair=1"><span class="crop"><img src="pages/normal/p004.webp" alt="" loading="lazy"></span><small>再読　／　P.4</small><strong>食卓とスマホ</strong>同じ問いかけを、二つの場面で読み比べる。</a>
+      </div>
+      <div class="study-links"><a href="study/index.html">用語図鑑を開く</a><a href="learn.html#p=7&amp;view=lab">9つの実験</a><a href="learn.html#view=quiz">今日の一問</a><a class="listen-start" href="learn.html#p=2&amp;view=cinema">端末で読み上げ</a></div>
+    </section>
+    <script>
+      try {
+        const savedStudy = JSON.parse(localStorage.getItem('orukan-study-v1'));
+        if (savedStudy?.v === 1 && Number.isInteger(savedStudy.p) && savedStudy.p > 1 && savedStudy.p <= 107)
+          document.getElementById('study-resume').textContent = '学習版を P.' + savedStudy.p + ' から再開　→';
+      } catch {}
+    </script>
 
     <!-- ───────── 紹介文 ───────── -->
     <section class="about" aria-labelledby="about-title">

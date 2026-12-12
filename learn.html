@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#182939" />
+    <title>学びながら読む｜オルカンに勝てん！</title>
+    <meta
+      name="description"
+      content="kawausoの全107ページの投資まんが。吹き出しから原典をたどり、9つの実験、付箋、音声、復習クイズで読み返せます。"
+    />
+    <link
+      rel="canonical"
+      href="https://kawauso9991.github.io/orukan-manga/learn.html"
+    />
+    <meta
+      property="og:title"
+      content="漫画から学ぶ投資の仕組み｜オルカンに勝てん！"
+    />
+    <meta
+      property="og:description"
+      content="吹き出しから90件の資料へ。9つの実験と復習クイズで、漫画の疑問を自分で確かめられます。"
+    />
+    <meta property="og:type" content="book" />
+    <meta
+      property="og:image"
+      content="https://kawauso9991.github.io/orukan-manga/assets/orukan-ogp.png"
+    />
+    <meta property="og:image:alt" content="投資まんが『オルカンに勝てん！』" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/study/mark.svg" />
+    <link rel="stylesheet" href="assets/study/study.css" />
+    <script type="module" src="assets/study/app.mjs"></script>
+  </head>
+  <body>
+    <div id="shell">
+      <header class="mast">
+        <a class="brand" href="index.html"
+          ><img
+            src="assets/study/mark.svg"
+            alt=""
+            width="34"
+            height="34"
+          />オルカンに勝てん！</a
+        >
+        <a id="ordinary" href="read.html">通常版</a>
+        <span class="spacer"></span>
+        <button
+          id="share"
+          title="このページを共有"
+          aria-label="このページを共有"
+        >
+          <span data-icon="share"></span><span class="optional">共有</span>
+        </button>
+        <button id="cin" class="gold">
+          <span data-icon="play"></span>読み上げ
+        </button>
+      </header>
+      <main id="desk">
+        <section class="sheet" aria-label="漫画">
+          <div class="tools">
+            <button id="toc"><span data-icon="menu"></span>目次</button>
+            <span id="chapter"></span>
+            <span class="spacer"></span>
+            <button
+              id="hints"
+              title="キーワードと付箋の印を表示・非表示"
+              aria-label="キーワードと付箋の印"
+            >
+              <span data-icon="spark"></span>
+            </button>
+            <button id="pin"><span data-icon="pin"></span>付箋</button>
+            <button id="zoom" title="ページを拡大" aria-label="ページを拡大">
+              <span data-icon="zoom"></span>
+            </button>
+          </div>
+          <div id="stage">
+            <div id="paper">
+              <img
+                id="page"
+                alt=""
+                width="1200"
+                height="1698"
+                fetchpriority="high"
+              />
+              <div id="areas"></div>
+            </div>
+            <p id="image-error" hidden>
+              画像を読み込めませんでした。<button id="retry">再試行</button>
+            </p>
+          </div>
+          <div id="strip">
+            <button id="prev" aria-label="前のページ">
+              <span data-icon="left"></span>
+            </button>
+            <label
+              ><input
+                id="num"
+                type="number"
+                min="1"
+                max="107"
+                aria-label="ページ番号"
+              />
+              / 107</label
+            >
+            <input
+              id="slider"
+              type="range"
+              min="1"
+              max="107"
+              value="1"
+              aria-label="ページを移動"
+            />
+            <button id="next" aria-label="次のページ">
+              <span data-icon="right"></span>
+            </button>
+          </div>
+        </section>
+        <aside id="companion" aria-label="学習と読み返し">
+          <nav id="tabs" aria-label="学習メニュー"></nav>
+          <div id="panel" tabindex="-1">
+            <p>漫画と資料を準備しています。</p>
+            <noscript>JavaScriptを有効にして開いてください。</noscript>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="dialog-top">
+        <strong id="modal-title"></strong
+        ><button aria-label="閉じる" id="close">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </dialog>
+    <dialog id="magnify" aria-label="ページを拡大">
+      <button id="unzoom" aria-label="拡大表示を閉じる">
+        <span data-icon="x"></span>閉じる
+      </button>
+      <div id="zoom-inner"><img id="zoom-img" alt="" /></div>
+    </dialog>
+    <dialog id="theater" aria-label="端末の読み上げ">
+      <section id="cinema">
+        <div class="cin-head">
+          <span id="cin-page"></span><span class="spacer"></span
+          ><button id="resume-cue" hidden></button
+          ><button id="exit-cinema">
+            <span data-icon="x"></span>漫画に戻る
+          </button>
+        </div>
+        <div id="screen">
+          <div id="shot"><img id="shot-art" alt="" /></div>
+          <span class="waves" aria-hidden="true">♪</span>
+        </div>
+        <div id="subtitles">
+          <div><b id="speaker"></b><small id="cc-index"></small></div>
+          <p id="caption"></p>
+        </div>
+        <input
+          type="range"
+          id="cin-progress"
+          min="1"
+          max="107"
+          aria-label="再生ページ"
+        />
+        <div class="cin-keys">
+          <button id="back-line" aria-label="前のセリフ">
+            <span data-icon="left"></span></button
+          ><button class="gold" id="play">再生</button
+          ><button id="next-line" aria-label="次のセリフ">
+            <span data-icon="right"></span>
+          </button>
+          <select id="rate" aria-label="再生速度">
+            <option value=".75">0.75倍</option>
+            <option value="1" selected>1倍</option>
+            <option value="1.25">1.25倍</option>
+            <option value="1.5">1.5倍</option>
+            <option value="2">2倍</option>
+          </select>
+        </div>
+        <div class="cin-options">
+          <label><input type="checkbox" id="voice" checked />音声</label
+          ><label><input type="checkbox" id="sound" checked />効果音</label
+          ><label><input type="checkbox" id="framing" checked />コマ演出</label
+          ><label
+            ><input type="checkbox" id="continuous" checked />自動送り</label
+          ><label><input type="checkbox" id="audio-only" />聴く</label>
+        </div>
+        <div class="cin-foot">
+          <span id="cc-mode"></span> ／ <span id="voice-status"></span>
+        </div>
+      </section>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

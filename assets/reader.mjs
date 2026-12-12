@@ -277,6 +277,10 @@ function moveTo(position, settled) {
 
 function updatePosition(position) {
   currentPage = position.page;
+  for (const id of ['study-now','study-toc']) {
+    const studyLink = $(id);
+    if (studyLink) studyLink.href = 'learn.html#p=' + currentPage;
+  }
   const wasDoor=door?.active;door?.sync();
   if(wasDoor!==door?.active)presentation?.resize();
   presentation?.changed(position);
@@ -496,7 +500,7 @@ function installEvents() {
 
 async function start() {
   try {
-    const response = await fetch(`${assetURL('data/book.json', documentURL)}?v=v19-p057-note`);
+    const response = await fetch(`${assetURL('data/book.json', documentURL)}?v=v19-study-links1`);
     if (!response.ok) throw Error('Book unavailable');
     book = validateBook(await response.json());
     savedResume=readProgress(getStorage,storageKey,book.version,book.totalPages);
