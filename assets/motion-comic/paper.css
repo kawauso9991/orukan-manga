@@ -67,10 +67,20 @@ select option{background:#152234}
 #count{color:var(--soft);font:13px system-ui,sans-serif;letter-spacing:.04em}
 #list{list-style:none;overflow:auto;scrollbar-width:thin;scrollbar-color:#6b768d70 transparent;overscroll-behavior:contain;padding:0;margin:7px -2px 0;min-height:72px}
 #list li+li{border-top:1px solid #dfe3ff13}
-#list button{width:100%;text-align:start;display:grid;grid-template-columns:2.4em 1fr 18px;align-items:baseline;padding:13px 9px;line-height:1.66;gap:10px;border-radius:6px;font-size:14px;position:relative}
+#list button{width:100%;text-align:start;display:grid;grid-template-columns:3.25em 1fr 18px;align-items:baseline;padding:13px 9px;line-height:1.66;gap:9px;border-radius:6px;font-size:15px;position:relative}
 #list button b{font-size:12px;letter-spacing:.065em;color:var(--soft)}
 #list button b[data-who="慧"]{color:#ffad8d}
 #list button b[data-who="怜"]{color:#93cffb}
+#list button b[data-who="悠"]{color:#9dddd4}
+#list button b[data-who="葵"]{color:#d9b3ff}
+#list button b[data-who="冬馬"]{color:#ffcf91}
+#list button b[data-who="美奈"]{color:#ffaed2}
+#list button b[data-who="効果音"]{color:#d4c7a2;letter-spacing:0}
+.bubble.sound{border-radius:16%}
+.bubble.sound.on:after{box-shadow:inset 0 0 0 1.75px #ffc568,0 0 14px #ffe098aa}
+.bubble.sound[data-key="p011-04"]{border-radius:13%;transform:rotate(-8deg)}
+#pages optgroup{font:600 15px/1.55 system-ui,sans-serif;color:#ffda9c;background:#141f30}
+#pages option{font-weight:400;color:#f5f6fe;}
 #list button span{min-width:0;overflow-wrap:anywhere}
 #list button svg{opacity:.6;align-self:center;width:14px}
 #list button.hot{color:#ffdc9e;background:#f4c48412}
