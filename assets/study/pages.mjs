@@ -52,7 +52,7 @@ const rows = `勝った、その先は？|index,test|同じ「勝った」でも
 使う時期を決める|allocation,cash|長く育てるお金と、来月使うお金に名前を付けよう。|allocation 37 58 34 4,cash 9 67 14 18
 教えを返す|selection,test|葵が先生に返した言葉を、最初の授業に重ねてみよう。|selection 70 75 18 18
 来月、このお金がいる|cash,settle,drawdown|修理代の支払いと入金の順番を、カレンダーに置いてみよう。|cash 73 6 22 6,settle 52 86 42 7,drawdown 5 86 42 7
-車を買う理由|cash,allocation|新しい車の先にある、暮らしの目標を見つけよう。|cash 11 5 15 15
+仕事を楽にしたくて|cash,allocation|新しい車の先にある、暮らしの目標を見つけよう。|cash 11 5 15 15
 一緒に下がる世界|diversify,drawdown|一社の失敗と、世界中の値下がり。小さくできるのはどちら？|diversify 74 4 19 11,drawdown 6 34 58 12
 重なった二つの予定|cash,settle|修理と入金の遅れが、別々の月だったらどうだった？|cash 4 27 40 6
 同じ百万円|cash,allocation|下がった場合と上がった場合を、同じ配分で見比べよう。|cash 5 16 27 4,allocation 5 39 29 4
@@ -75,12 +75,12 @@ const rows = `勝った、その先は？|index,test|同じ「勝った」でも
 世界へ広げる|index,weight|「世界」に含めた範囲を、指数の説明で確認してみよう。|index 5 2 42 4,weight 9 71 20 7
 坂のどこに立つか|allocation,leverage|同じ坂でも、借りる金利が上がるとどこで折れ曲がる？|allocation 5 1 47 4,leverage 34 53 15 11
 理論と現実の距離|capm,index|理論が想定した市場と、手に取れる商品の違いを探そう。|capm 5 2 62 4,index 13 48 38 7
-指数の外側|index,capm|指数に入っていないものを考えてから、比較の範囲を決めよう。|index 30 33 11 23
+持ち続ける相手|index,capm|身近な会社と最先端の会社。怜が手ごわいと感じた相手を見てみよう。|index 30 33 11 23
 知ったニュース|market,behavior|ニュースの内容と、世間の予想との差を分けよう。|market 5 1 45 4
-情報を調べる人|market,active|誰も調べなくなった市場で、情報はどうやって値段に届く？|market 5 2 42 4
+情報を調べる人|market,active|値段のずれを見つけたら、何度でも利益を残せるだろうか。|market 5 2 42 4
 平均の向こう側|active,weight|全体から市場と同じ構成の一部を取り出すと、残りの構成は？|active 5 1 43 4,weight 20 28 25 13
 誰の平均か|active,cost|人数で平均したときと、運用した金額で平均したときを比べよう。|active 5 2 42 4,cost 49 40 21 20
-売買を減らす|cost,impact|二つの取引を合わせたら、外に出す注文はいくつ残る？|cost 5 1 46 4,impact 17 29 49 11
+売買を減らす|cost,impact|A社の株価が二倍になったら、市場とファンドの棒はどうなる？|cost 5 1 46 4,impact 17 29 49 11
 小さな差を積む|cost,active|一回の費用と、長く繰り返したときの差を分けて考えよう。|cost 5 2 42 4
 選択の回数|behavior,cost|取引が増えたとき、判断と費用がどう増えるか考えよう。|behavior 5 2 42 4
 決めなくてもいいこと|behavior,index|意識して決めたいことを、一つだけ残すとしたら？|behavior 5 2 42 4
@@ -88,7 +88,7 @@ const rows = `勝った、その先は？|index,test|同じ「勝った」でも
 しっぽの平均|var,paths|悪い側だけを拾ったら、真ん中の数字とどれほど違う？|var 6 24 43 9
 途中の谷|drawdown,cash|始まりと終わりの二点だけでは見えない、途中の安値を探そう。|drawdown 81 36 14 16,cash 6 68 14 16
 谷で取り崩すとき|drawdown,cash|値下がりの途中で生活費を引き出したら、回復を待てるのはどのお金？|drawdown 5 2 42 4,cash 54 86 26 4
-簡単を選ぶ理由|index,behavior|何を省いて、何を自分で決めるのか。言葉にしてみよう。|index 5 2 42 4
+簡単を選ぶ理由|index,behavior|葵と冬馬が債券を持つ理由は同じだろうか。慧ならどう考える？|index 5 2 42 4
 誰のための配分か|allocation,capm|理論から一歩離れて、次に使う日のことを考えてみよう。|allocation 5 2 42 4
 物語へ戻る|cash,index|最初の「勝った」と、今考える「勝った」を並べてみよう。|cash 77 68 17 16
 比較の条件を読む|test,factor|指数と実際の商品の違い、期間、通貨、配当を順番に確認しよう。|test 5 5 51 5

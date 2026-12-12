@@ -64,24 +64,8 @@ export const labs = [
     "年初は100、年末は90。途中の安値を変えると、戻るまでに必要な上昇率は？",
   ],
 ];
-export const forPage = (p) =>
-  labs.filter(
-    ([k, n]) =>
-      n === p ||
-      (
-        {
-          test: [3, 5, 22],
-          selection: [52],
-          leverage: [8, 99],
-          cash: [11, 44, 50, 56, 57, 58, 59],
-          diversify: [13, 17, 55],
-          impact: [33, 82],
-          paths: [25, 67, 69, 87],
-          sharpe: [30, 71, 72, 75],
-          drawdown: [35, 54, 86, 89],
-        }[k] || []
-      ).includes(p),
-  );
+// Feature each experiment once. It also remains available through the index and its topic.
+export const forPage = (p) => labs.filter(([, page]) => p === page);
 const fmt = (x, n = 1) =>
   x.toLocaleString("ja-JP", { maximumFractionDigits: n });
 const stat = (l, v) =>

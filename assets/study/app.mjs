@@ -1,4 +1,4 @@
-import { pages } from "./pages.mjs";
+import { pages } from "./pages.mjs?v=2";
 import { script, speakerLabel } from "./voices.mjs";
 import { topics, byKey } from "./topics.mjs";
 import { guides } from "./guides.mjs";
@@ -19,8 +19,8 @@ import {
   revisitPage,
   topicMatches,
 } from "./model.mjs";
-import { labs, forPage, runLab } from "./labs.mjs";
-import { installTheater } from "./theater.mjs";
+import { labs, forPage, runLab } from "./labs.mjs?v=2";
+import { scene } from "./scenes.mjs";
 import { icon, esc } from "./icons.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -69,7 +69,6 @@ let book,
   route = null,
   placing = false,
   timer,
-  cinema,
   returnPage = null,
   editing = false;
 const current = () => pages[p - 1];
@@ -138,8 +137,6 @@ function fromHash() {
     t = args.get("term"),
     l = args.get("lab"),
     r = Number(args.get("route"));
-  if ($("theater").open && v !== "cinema" && v !== "listen")
-    $("theater").close();
   const quiz = quizzes.findIndex((x) => x.id === args.get("q"));
   answered = false;
   rev = "all";
@@ -153,8 +150,8 @@ function fromHash() {
   term = tab === "page" && validKey(t) ? t : "";
   lab = labs.some((a) => a[0] === l) ? l : "";
   visit();
-  if (v === "cinema" || v === "listen") cinema(p, v === "listen");
-  else if (tab !== "page") {
+  if (term && isNarrow()) $("companion").scrollIntoView({ block: "start" });
+  if (tab !== "page") {
     if (isNarrow()) $("companion").scrollIntoView({ block: "start" });
     const pair = Number(args.get("pair"));
     if (
@@ -178,7 +175,7 @@ function jump(n, preserve = false) {
   if (!validPage(n)) return;
   if (modal.open) modal.close();
   if (!preserve && n !== p && (!returnPage || route !== null))
-    returnPage = { p, route, tab, term, lab, panelTop: panel.scrollTop };
+    returnPage = { p, route, tab, term, lab, panelTop: panel.scrollTop, paperTop: $("stage").scrollTop };
   if (!preserve) route = null;
   if (placing) updatePlacement(false);
   p = n;
@@ -194,20 +191,64 @@ function adjacent(d) {
   const seq = series();
   return seq ? seq[seq.indexOf(p) + d] : p + d;
 }
+function preferences() {
+  const shell = $("shell");
+  for (const [name, choices, fallback] of [
+    ["type", ["small", "normal", "large"], "normal"],
+    ["paper", ["fit", "read"], "read"],
+  ]) {
+    const storage = "orukan-study-" + name;
+    const controls = [...document.querySelectorAll("button[data-" + name + "]")];
+    function apply(value, save = false) {
+      const stage = $("stage");
+      const ratio = (stage.scrollTop + stage.clientHeight / 2 - paper.offsetTop) /
+        Math.max(1, paper.clientHeight);
+      shell.dataset[name] = choices.includes(value) ? value : fallback;
+      for (const b of controls)
+        b.setAttribute("aria-pressed", b.dataset[name] === shell.dataset[name]);
+      if (!save) return;
+      fit();
+      if (!isNarrow()) {
+        stage.scrollTop = paper.offsetTop + ratio * paper.clientHeight - stage.clientHeight / 2;
+        if (term) revealSpot(term);
+      }
+      try { localStorage.setItem(storage, shell.dataset[name]); } catch {}
+    }
+    let value;
+    try { value = localStorage.getItem(storage); } catch {}
+    apply(value);
+    for (const b of controls) b.onclick = () => apply(b.dataset[name], true);
+  }
+}
 function fit() {
-  const stage = $("stage"),
-    rect = stage.getBoundingClientRect();
-  const w = Math.max(
-    1,
-    Math.min(rect.width - 16, ((rect.height - 4) * 1200) / 1698),
-  );
+  const stage = $("stage");
+  const reading = !isNarrow() && $("shell").dataset.paper === "read";
+  const available = stage.clientWidth - (isNarrow() ? 12 : 32);
+  const full = (stage.clientHeight - (isNarrow() ? 4 : 14)) * 1200 / 1698;
+  const wider = Math.max(full, Math.min(900, Math.max(680, innerWidth * 0.55)));
+  const w = Math.max(1, Math.min(available, reading ? wider : full));
   paper.style.width = w + "px";
   paper.style.height = (w * 1698) / 1200 + "px";
+}
+function revealSpot(key) {
+  const stage = $("stage");
+  const spot = [...paper.querySelectorAll(".hot")].find(b => b.dataset.id === key);
+  if (isNarrow()) {
+    if (!spot) return window.scrollTo(0, 0);
+    const r = spot.getBoundingClientRect();
+    const y = r.top + scrollY;
+    window.scrollTo(0, y + Math.min(r.height, innerHeight / 2) < innerHeight - 30 ? 0 : y - Math.max(35, (innerHeight - r.height) / 2));
+  } else if (spot) {
+    const r = spot.getBoundingClientRect(), box = stage.getBoundingClientRect();
+    if (r.top < box.top + 16 || r.bottom > box.bottom - 14)
+      stage.scrollTop += r.top - box.top + (r.height - box.height) / 2;
+  }
 }
 function updatePaper() {
   const page = current(),
     data = book.pages[p - 1];
-  if (art.getAttribute("src") !== data.src) {
+  const pageChanged = art.getAttribute("src") !== data.src;
+  if (pageChanged) {
     $("image-error").hidden = true;
     art.src = data.src;
     art.alt = "P." + p + " " + page.title;
@@ -237,9 +278,9 @@ function updatePaper() {
                 '" class="hot ' +
                 (term === key ? "lit" : "") +
                 '" aria-label="' +
-                byKey[key].title +
-                'を調べる" title="' +
-                byKey[key].title +
+                esc((i + 1) + "　" + scene(page.page, key)[0]) +
+                '" title="' +
+                esc(scene(page.page, key)[0]) +
                 '" style="left:' +
                 x +
                 "%;top:" +
@@ -277,6 +318,8 @@ function updatePaper() {
         )
         .join("");
   fit();
+  if (pageChanged) $("stage").scrollTop = 0;
+  if (term && !isNarrow()) revealSpot(term);
 }
 function refs(list) {
   return list
@@ -371,33 +414,19 @@ function showPage() {
   if (series() && series().at(-1) === p)
     html += action("tab", "again", "別のコースを読む");
   html +=
-    '<h3>気になる言葉</h3><div class="chips">' +
-    info.keys
-      .map((key) => {
-        const i = info.areas.findIndex((a) => a.key === key);
-        return button(
-          "term",
-          key,
-          (store.hints && i >= 0 ? "<b>" + (i + 1) + "</b>" : "") +
-            byKey[key].title,
-          "chip",
-        );
-      })
-      .join("") +
+    '<h3>この場面を深掘り</h3><div class="prompts">' +
+    info.areas.map(({ key }, i) =>
+      button("term", key,
+        (store.hints ? "<b>" + (i + 1) + "</b>" : "") +
+        "<span>" + esc(scene(p, key)[0]) + "</span>" + icon("right"), "prompt")
+    ).join("") +
     "</div>";
-  if (info.areas.length && store.hints)
-    html += '<p class="fine">絵の中の番号や、そのそばの言葉も押せます。</p>';
+  if (p <= 3 && store.hints)
+    html += '<p class="fine">漫画の中の番号を押しても開けます。</p>';
   if (items.length)
     html +=
       '<div class="stack">' + items.map((l) => labLink(l)).join("") + "</div>";
   html += direct();
-  if (p === 2 || p === 1)
-    html += button(
-      "open-cin",
-      "2",
-      icon("play") + " 端末の音声で序章を聴く",
-      "night",
-    );
   const match = pairs.find((r) => r[1] === p);
   if (match)
     html += button(
@@ -422,45 +451,54 @@ function showPage() {
     "</div>";
   if (p === 1 || p === 2 || p === 7)
     html +=
-      '<p class="fine">音声版は本編を一部再構成。65ページ以降は要点ガイドです。掲載内容は学習用で、特定商品の売買を勧めるものではありません。</p>';
+      '<p class="fine">掲載内容は学習用で、特定商品の売買を勧めるものではありません。</p>';
   return html;
 }
 function showTerm() {
-  const t = byKey[term],
-    near = pages.filter((r) => r.keys.includes(term) && r.page !== p);
+  const t = byKey[term], entry = scene(p, term);
+  const number = current().areas.findIndex(a => a.key === term);
+  const backTo = store.hints && number >= 0 ? " の " + (number + 1) + " 番に戻る" : " の漫画に戻る";
+  const near = pages.filter(r => r.page !== p && scene(r.page, term));
   const related = [
-    ...new Set(near.flatMap((r) => r.keys).filter((k) => k !== term)),
+    ...new Set(near.flatMap(r => r.keys).filter(k => k !== term)),
   ].slice(0, 4);
-  const labObj = labs.find((l) => l[0] === term);
+  const labObj = labs.find(l => l[0] === term);
+  const definition =
+    '<p class="intro">' + t.summary + '</p>' +
+    '<div class="example"><h3>例で考える</h3>' + t.example + '</div>' +
+    '<h3>どこまで言える？</h3><p>' + t.limit + '</p>';
+  const more = current().areas.filter(a => a.key !== term);
+  const resources = t.refs.map(i => library[i]);
+  const others = near.map(r =>
+    button("go", r.page, "<span><small>P." + r.page + "</small>" +
+      esc(scene(r.page, term)[0]) + "</span>" + icon("right"), "row")
+  ).join("");
   return (
-    button("art", term, icon("left") + " P." + p + " の漫画に戻る", "back") +
-    header("用語ノート　／　資料 " + t.refs.length + " 件", t.title) +
-    '<p class="intro">' +
-    t.summary +
-    "</p>" +
+    button("art", term, icon("left") + " P." + p + backTo, "back") +
+    (entry
+      ? header("P." + p + "　／　" + current().title, esc(entry[0])) +
+        '<p class="intro editorial">' + esc(entry[1]) + '</p>' +
+        (entry[2] ? '<div class="clue">' + esc(entry[2]) + '</div>' : "") +
+        '<details class="gloss"><summary>用語ノート　' + t.title +
+        '</summary>' + definition + '</details>'
+      : header("用語ノート　／　資料 " + t.refs.length + " 件", t.title) + definition) +
     '<div class="foot-actions">' +
     button("later", term, icon("pin") + " あとで勉強する") +
     button("question", term, "一問解く " + icon("arrow")) +
     "</div>" +
-    '<div class="example"><h3>例で考える</h3>' +
-    t.example +
-    "</div>" +
     (labObj ? labLink(labObj) : "") +
-    "<h3>どこまで言える？</h3><p>" +
-    t.limit +
-    "</p><h3>もっと読む　" +
-    t.refs.length +
-    "件</h3>" +
-    refs(t.refs.map((i) => library[i])) +
-    "<small>外部資料は別タブで開きます。一部は英語・要登録です。</small><h3>漫画の中をたどる</h3>" +
-    near.map((r) => go(r.page)).join("") +
+    (entry && more.length ? '<div class="other-note">' +
+      more.map(({key}) => button("term", key, esc(scene(p,key)[0]) + icon("right"))).join("") + '</div>' : "") +
+    '<h3>もっと読む　' + resources.length + "件</h3>" +
+    refs(resources) +
+    "<small>外部資料は別タブで開きます。一部は英語・要登録です。</small>" +
+    (others ? '<details class="ruled"><summary>ほかの場面を読み比べる　' +
+      near.length + '件</summary>' + others + '</details>' : "") +
     "<h3>関連する言葉</h3>" +
-    related.map((k) => topic(k)).join("") +
+    related.map(k => topic(k)).join("") +
     '<a class="ref" href="study/' +
     (term === "index" ? "all-country" : term) +
-    '.html">この解説を単独で開く' +
-    icon("external") +
-    "</a>"
+    '.html">「' + t.title + '」の解説を単独で開く' + icon("external") + "</a>"
   );
 }
 function results() {
@@ -509,7 +547,7 @@ function results() {
               r.title,
               r.guide,
               r.page,
-              ...r.keys.map((k) => byKey[k].title),
+              ...r.keys.flatMap((k) => [byKey[k].title, ...(scene(r.page, k) || [])]),
             ].join(" "),
           ).includes(q)
         )
@@ -525,18 +563,12 @@ function results() {
                     r.page +
                     "　" +
                     r.title +
-                    "<small>音声台本" +
+                    "<small>セリフ" +
                     (name ? "・" + esc(name) : "") +
                     "　" +
                     esc(words) +
                     "</small></span>",
                   "row",
-                ) +
-                button(
-                  "listen-line",
-                  r.page + "-" + i,
-                  icon("play") + " このセリフから聴く",
-                  "link",
                 ) +
                 "</div>",
             )
@@ -592,7 +624,7 @@ function libraryView() {
       .join("") +
     "</div>" +
     (libType === "pages"
-      ? '<p class="fine">場面と音声台本のセリフを検索できます。音声用に表現を変えた部分もあります。</p>'
+      ? '<p class="fine">本編のセリフや場面の解説から探せます。セリフは検索用に一部表現を整えています。</p>'
       : "") +
     '<div id="results">' +
     (results() || "<p>該当なし。別の言葉や分類を試してください。</p>") +
@@ -734,7 +766,7 @@ function noteView() {
           "　" +
           colors[n.c] +
           "</strong><p>" +
-          esc(n.text || pages[n.p - 1].title) +
+          esc(n.text || scene(n.p, n.key)?.[0] || pages[n.p - 1].title) +
           "</p>" +
           (n.key ? topic(n.key) : "") +
           go(n.p, "開く") +
@@ -1116,10 +1148,7 @@ async function share() {
     "https://kawauso9991.github.io/orukan-manga/",
   );
   shareURL.hash = tab === "notes" ? "p=" + p : location.hash;
-  const url =
-    location.hostname === "kawauso9991.github.io"
-      ? shareURL.href
-      : "https://kawauso9991.github.io/orukan-manga/read.html#p=" + p;
+  const url = shareURL.href;
   const desc = "『オルカンに勝てん！』P." + p + " " + current().title;
   openDialog(
     "このページを共有",
@@ -1128,9 +1157,6 @@ async function share() {
       '</p><input class="url" readonly id="copy-url" value="' +
       esc(url) +
       '"><p class="fine">' +
-      (url.includes("read.html")
-        ? "試作版のため、公開中の通常版の同じページを共有します。"
-        : "") +
       '付箋や回答は含まれません。</p><button class="primary" id="copy">リンクをコピー</button>' +
       (navigator.share
         ? '<button id="native" class="soft">共有先を選ぶ</button>'
@@ -1170,10 +1196,11 @@ function act(cmd, key) {
     case "back-page":
       if (returnPage) {
         ({ p, route, tab, term, lab } = returnPage);
-        const top = returnPage.panelTop;
+        const { panelTop, paperTop } = returnPage;
         returnPage = null;
         visit();
-        panel.scrollTop = top;
+        panel.scrollTop = panelTop;
+        $("stage").scrollTop = paperTop;
         if (isNarrow()) window.scrollTo(0, 0);
       }
       break;
@@ -1190,7 +1217,7 @@ function act(cmd, key) {
         [...document.querySelectorAll(".hot")].find(
           (b) => b.dataset.id === key,
         ) || $("zoom");
-      if (isNarrow()) window.scrollTo(0, 0);
+      revealSpot(key);
       spot.focus({ preventScroll: true });
       break;
     }
@@ -1226,20 +1253,6 @@ function act(cmd, key) {
       route = null;
       returnPage = null;
       jump(p, true);
-      break;
-    case "listen-line": {
-      const [page, index] = key.split("-").map(Number);
-      if (validPage(page) && Number.isInteger(index) && script[page]?.[index]) {
-        if (page !== p) {
-          returnPage = null;
-          jump(page);
-        }
-        cinema(page, false, index);
-      }
-      break;
-    }
-    case "open-cin":
-      cinema(n);
       break;
     case "new":
       editNote();
@@ -1331,10 +1344,10 @@ function wire() {
   modal.onclose = () => (editing = false);
   $("close").onclick = () => modal.close();
   $("unzoom").onclick = () => $("magnify").close();
+  preferences();
   $("zoom").onclick = zoom;
   $("toc").onclick = toc;
   $("share").onclick = share;
-  $("cin").onclick = () => cinema(p);
   $("pin").onclick = () => (placing ? updatePlacement(false) : chooseNote());
   $("prev").onclick = () => jump(adjacent(-1), true);
   $("next").onclick = () => jump(adjacent(1), true);
@@ -1386,6 +1399,14 @@ function wire() {
         ? -1
         : 0;
     if (d) {
+      if (e.key.startsWith("Page") && !isNarrow()) {
+        const stage = $("stage");
+        if (e.key === "PageDown" ? stage.scrollTop + stage.clientHeight < stage.scrollHeight - 2 : stage.scrollTop > 2) {
+          e.preventDefault();
+          stage.scrollBy(0, (e.key === "PageDown" ? 1 : -1) * stage.clientHeight * 0.83);
+          return;
+        }
+      }
       e.preventDefault();
       jump(adjacent(d), true);
     }
@@ -1419,17 +1440,6 @@ async function init() {
   book = await resp.json();
   if (book.pages.length !== pages.length) throw Error("版が一致しません");
   wire();
-  cinema = installTheater($("theater"), {
-    book,
-    icon,
-    onPage: (n) => {
-      if (p !== n) {
-        route = null;
-        returnPage = null;
-        jump(n, true);
-      }
-    },
-  });
   fromHash();
 }
 init().catch((err) => {

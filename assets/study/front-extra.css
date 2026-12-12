@@ -1,19 +1,13 @@
-.hero .study-start,
-.hero .listen-start {
+.hero .study-start {
   border: 1px solid #f3c2728f;
   color: #fff7e6;
   background: #fff1cc0d;
 }
-.hero .study-start:hover,
-.hero .listen-start:hover {
+.hero .study-start:hover {
   background: #fff1cc1a;
 }
-.hero .study-start .btn-note,
-.hero .listen-start .btn-note {
+.hero .study-start .btn-note {
   color: #e7ddcc;
-}
-.hero .listen-start .btn-label {
-  color: #f4c57d;
 }
 #explore {
   max-width: 1020px;
