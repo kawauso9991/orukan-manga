@@ -238,6 +238,7 @@ svg.ic {
   box-shadow: inset 0 -2px #dd8a26ba;
 }
 .hot:hover:not(:disabled),
+.hot:focus,
 .hot.lit {
   background: #ffd86645;
   box-shadow: inset 0 0 0 2px #de8a21;
@@ -1017,9 +1018,27 @@ body:has(dialog[open]) {
 .daily small {
   margin-bottom: 4px;
 }
-.mobile-return {
+#art-return {
+  padding: 14px clamp(22px, 2.1vw, 38px) 0;
+  flex: none;
+}
+#art-return:empty,
+#art-return.mobile-only {
   display: none;
 }
+#art-return button {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid #b6d4c7;
+  border-radius: 10px;
+  background: var(--mint);
+  color: var(--teal);
+  font-size: max(16px, var(--reading) * .92);
+  font-weight: 700;
+}
+#art-return button:hover { background: #d1e7de; }
 @media (max-width: 850px) {
   #shell { --reading: 17px; }
   #shell[data-type="small"] { --reading: 15px; }
@@ -1029,9 +1048,48 @@ body:has(dialog[open]) {
   #stage { overflow: visible; overscroll-behavior: auto; }
   #strip { scroll-margin-bottom: 15px; }
   #panel .prompt { padding-block: 13px; }
-  .mobile-return {
+  /* Keep the return action in thumb reach within the study area only.
+     Its space in the flow leaves the last link completely scrollable. */
+  #art-return:not(:empty) {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--pearl);
+    border-top: 1px solid var(--line);
+    padding: 9px 16px max(10px, env(safe-area-inset-bottom));
+  }
+  #art-return button {
     display: flex;
-    margin-bottom: 16px;
+    min-height: 52px;
+    border: 0;
+    background: var(--teal);
+    color: white;
+    font-size: max(16px, var(--reading));
+    gap: 10px;
+  }
+  #art-return button:hover { background: var(--teal); }
+  #art-return button:active { background: #064d46; }
+  #art-return .back .ic { transform: rotate(90deg); }
+  #art-return.on-paper { visibility: hidden; }
+  #companion:has(#art-return:not(:empty)) {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  #panel:has(+ #art-return:not(:empty)) {
+    padding-bottom: 12px;
+  }
+  #panel :is(a, button, input, textarea, select, summary) {
+    scroll-margin-block: 66px calc(84px + env(safe-area-inset-bottom));
+  }
+  #panel .back {
+    min-height: 48px;
+    padding: 9px 14px;
+    background: var(--mint);
+  }
+  #toast {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    pointer-events: none;
   }
   #shell {
     height: auto;

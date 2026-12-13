@@ -79,7 +79,8 @@ let book,
   editing = false;
 const current = () => pages[p - 1];
 const series = () => (route == null ? null : routes[route][1]);
-const isNarrow = () => matchMedia("(max-width: 850px)").matches;
+const narrowView = matchMedia("(max-width: 850px)");
+const isNarrow = () => narrowView.matches;
 const openDialog = (title, html) => {
   $("modal-title").textContent = title;
   $("modal-body").innerHTML = html;
@@ -225,9 +226,12 @@ function preferences() {
     try { localStorage.setItem("orukan-study-type", shell.dataset.type); } catch {}
   };
 }
+function paperSpot(key) {
+  return [...paper.querySelectorAll(".hot")].find(b => b.dataset.id === key);
+}
 function revealSpot(key) {
   const stage = $("stage");
-  const spot = [...paper.querySelectorAll(".hot")].find(b => b.dataset.id === key);
+  const spot = paperSpot(key);
   if (isNarrow()) {
     if (!spot) return window.scrollTo(0, 0);
     const r = spot.getBoundingClientRect();
@@ -426,10 +430,69 @@ function showPage() {
       '<p class="fine">掲載内容は学習用で、特定商品の売買を勧めるものではありません。</p>';
   return html;
 }
+function placeReturn() {
+  const bar = $("art-return"), guide = $("companion");
+  let width = innerWidth, small = isNarrow(), progress = null;
+  // Keep tab order in visual order without rebuilding the open panel.
+  const place = () => {
+    const focus = document.activeElement;
+    if (isNarrow()) panel.after(bar);
+    else panel.before(bar);
+    if (bar.contains(focus)) focus.focus({ preventScroll: true });
+  };
+  place();
+  // A tall screen may show the first few lines of the panel below the comic.
+  // Don't put a return button over them while the reader is still on the art.
+  new IntersectionObserver(([entry]) => {
+    bar.classList.toggle("on-paper", entry.isIntersecting);
+  }).observe($("stage"));
+
+  // Rotating a phone changes the height of the entire page above the notes.
+  // Keep the reader in the notes, even when the scroll container changes.
+  const range = () => small
+    ? guide.clientHeight - innerHeight
+    : panel.scrollHeight - panel.clientHeight;
+  const remember = () => {
+    if (width !== innerWidth || !bar.firstElementChild) return;
+    const y = small ? -guide.getBoundingClientRect().top : panel.scrollTop;
+    progress = y < -2 ? null : Math.max(0, Math.min(1, y / Math.max(1, range())));
+  };
+  window.addEventListener("scroll", remember, { passive: true });
+  panel.addEventListener("scroll", remember, { passive: true });
+  const restorePosition = () => {
+    if (width === innerWidth) return;
+    const reading = small ? progress !== null :
+      guide.contains(document.activeElement) ||
+      (document.activeElement === document.body && progress !== null && guide.clientHeight > 0);
+    const changed = small !== isNarrow();
+    width = innerWidth;
+    small = isNarrow();
+    if (changed) place();
+    if (!reading || !bar.firstElementChild || (!small && !changed)) return;
+    const y = (progress || 0) * Math.max(0, range());
+    if (small) window.scrollBy(0, guide.getBoundingClientRect().top + y);
+    else panel.scrollTop = y;
+  };
+  window.addEventListener("resize", () => requestAnimationFrame(restorePosition));
+}
+function drawReturn() {
+  const bar = $("art-return");
+  bar.classList.toggle("mobile-only", tab !== "page");
+  if (tab !== "page") {
+    // Leave the current exercise, notes or search intact.
+    bar.innerHTML = button("view-art", p, icon("up") + "漫画 P." + p + " に戻る", "mobile-return");
+  } else if (term) {
+    const number = current().areas.findIndex(a => a.key === term);
+    const label = store.hints && number >= 0
+      ? "P." + p + " の " + (number + 1) + " 番に戻る"
+      : "漫画 P." + p + " に戻る";
+    bar.innerHTML = button("art", term, icon("left") + label, "back");
+  } else {
+    bar.replaceChildren();
+  }
+}
 function showTerm() {
   const t = byKey[term], entry = scene(p, term);
-  const number = current().areas.findIndex(a => a.key === term);
-  const backTo = store.hints && number >= 0 ? " の " + (number + 1) + " 番に戻る" : " の漫画に戻る";
   const near = pages.filter(r => r.page !== p && scene(r.page, term));
   const related = [
     ...new Set(near.flatMap(r => r.keys).filter(k => k !== term)),
@@ -446,7 +509,6 @@ function showTerm() {
       esc(scene(r.page, term)[0]) + "</span>" + icon("right"), "row")
   ).join("");
   return (
-    button("art", term, icon("left") + " P." + p + backTo, "back") +
     (entry
       ? header("P." + p + "　／　" + current().title, esc(entry[0])) +
         '<p class="intro editorial">' + esc(entry[1]) + '</p>' +
@@ -1048,6 +1110,7 @@ function refreshFiles() {
 }
 function draw(focus = false) {
   drawTabs();
+  drawReturn();
   syncHash();
   panel.innerHTML =
     tab === "page"
@@ -1064,11 +1127,6 @@ function draw(focus = false) {
               ? showAgain()
               : quizView();
   panel.scrollTop = 0;
-  if (tab !== "page")
-    panel.insertAdjacentHTML(
-      "afterbegin",
-      button("view-art", p, "↑　漫画 P." + p + " に戻る", "back mobile-return"),
-    );
   if (tab === "lab" && lab) runLab($("experiment"), lab);
   if ($("search"))
     $("search").oninput = (e) => {
@@ -1196,12 +1254,8 @@ function act(cmd, key) {
       break;
     case "art": {
       changeTab("page");
-      const spot =
-        [...document.querySelectorAll(".hot")].find(
-          (b) => b.dataset.id === key,
-        ) || $("zoom");
       revealSpot(key);
-      spot.focus({ preventScroll: true });
+      (paperSpot(key) || $("zoom")).focus({ preventScroll: true });
       break;
     }
     case "term":
@@ -1353,6 +1407,7 @@ function wire() {
   $("close").onclick = () => modal.close();
   $("unzoom").onclick = () => $("magnify").close();
   preferences();
+  placeReturn();
   atlas = folio({getPage: () => p, onChange: syncHash, act});
   fileRoom = casebook({book,get:()=>store,save,onChange:syncHash,act,refresh:refreshFiles,
     backup:()=>backup(),drafts:log.drafts,failed:()=>issues.size>0||log.blocked()||log.unsaved()});
@@ -1457,6 +1512,7 @@ async function init() {
       if (!book) return;
       updatePaper();
       drawTabs();
+      drawReturn();
       refreshFiles();
     },
   });
