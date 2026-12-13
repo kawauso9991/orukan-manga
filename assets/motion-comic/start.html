@@ -171,7 +171,7 @@ nav a:last-child{color:var(--gold)}
 <div class="hero">
  <div class="cinema">
   <div class="screen">
-   <video id="film" controls playsinline preload="none" aria-label="指先の物語　女性の語りと字幕付き" src="fingertip.mp4?v=565c47e51180"></video>
+   <video id="film" controls playsinline preload="none" aria-label="指先の物語　女性の語りと字幕付き" src="fingertip.mp4?v=f994c5a3478e"></video>
    <button type="button" class="poster" id="watch"><img src="./cels/p045-contact.webp?v=f543b83ea2d1" alt=""><span class="posterText"><span class="filmType">短編</span><span class="filmName">指先の物語</span><span class="play">57秒の映像を観る</span></span></button>
   </div>
   <div class="editions" role="group" aria-label="全編ムービーの語りを選ぶ">
@@ -211,7 +211,7 @@ watch.onclick=async()=>{
  quiet();film.inert=false;watch.hidden=true;
  if(film.ended)film.currentTime=0;
  try{await film.play();film.focus({preventScroll:true})}
- catch{if(film.error)location.href='fingertip.mp4?v=565c47e51180';else poster()}
+ catch{if(film.error)location.href='fingertip.mp4?v=f994c5a3478e';else poster()}
 };
 film.onplay=quiet;film.onended=poster;
 clip.onended=quiet;

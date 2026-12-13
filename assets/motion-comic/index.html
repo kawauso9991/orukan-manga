@@ -12,8 +12,8 @@
 <meta property="og:image" content="https://kawauso9991.github.io/orukan-manga/assets/orukan-ogp.png">
 <meta property="og:url" content="https://kawauso9991.github.io/orukan-manga/assets/motion-comic/">
 <link rel="icon" href="crown.svg" type="image/svg+xml">
-<link rel="stylesheet" href="paper.css?v=9e1c7d5d3872">
-<script defer src="lines.js?v=e39247087fbc"></script><script defer src="paper.js?v=6909baa772fc"></script>
+<link rel="stylesheet" href="paper.css?v=f625c99dd729">
+<script defer src="lines.js?v=7f1c74cb9191"></script><script defer src="paper.js?v=bd2aa69526e7"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -22,6 +22,7 @@
 <symbol id="reel" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 5v14M18 5v14M3 10h3M3 14h3M18 10h3M18 14h3"/><path d="m11 9 4 3-4 3Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="fwd" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="foldControls" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM6 14l6 5 6-5"/></symbol>
 <symbol id="talk" viewBox="0 0 24 24"><path d="M5 17q-3-2-3-6C2 6 7 3.5 12 3.5S22 6 22 11s-5 8-10 8q-2 0-3-.5L4 21Z"/><path d="M8 10v2m4-4v6m4-4v2"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor" stroke="currentColor"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.2"/></symbol>
@@ -61,10 +62,11 @@
   <button class="turnPair" id="prevPair" type="button" aria-label="前の見開き" title="前の見開き（Page Up）" aria-keyshortcuts="PageUp"><svg aria-hidden="true"><use href="#fwd"/></svg><span>前へ</span></button>
   <button class="turnPair" id="nextPair" type="button" aria-label="次の見開き" title="次の見開き（Page Down）" aria-keyshortcuts="PageDown"><svg aria-hidden="true"><use href="#prev"/></svg><span>次へ</span></button>
  </section>
- <aside aria-label="再生とページ操作">
+ <aside id="pageControls" aria-label="再生とページ操作">
   <div class="heading">
     <div class="kicker"><label class="jump"><span id="chapter">全107ページ</span><svg aria-hidden="true"><use href="#fwd"/></svg><select id="chapters" aria-label="章を選ぶ"></select></label><span id="folio"></span>
      <button type="button" id="binding" aria-pressed="false" hidden aria-keyshortcuts="l"><svg aria-hidden="true"><use href="#book"/></svg><span>見開き</span></button>
+     <button id="paperHide" type="button" aria-controls="pageControls" aria-label="操作を隠す" aria-keyshortcuts="h" title="操作を隠す（H）"><svg aria-hidden="true"><use href="#foldControls"/></svg><span>操作を隠す</span></button>
      <button type="button" id="full" aria-pressed="false" aria-keyshortcuts="f" title="全画面（F）"><svg aria-hidden="true"><use href="#enterScreen"/></svg><span>全画面</span></button>
     </div>
     <div class="headline"><h1 id="title">オルカンに勝てん！</h1><button type="button" id="copy" aria-label="このページのリンクをコピー" title="このページのリンクをコピー"><svg aria-hidden="true"><use href="#link"/></svg></button></div>
@@ -116,7 +118,7 @@
     <p id="narratorHelp" hidden>「語り」で男性か女性を選ぶと、巻末の案内やあとがきまで同じ声で読みます。途中で切り替えると、いま読んでいる一文の頭から新しい声で読み直します。登場人物の声はそのままです。</p>
     <p>「自動で読む」で今の位置からあとがきまで進みます。ムービーでは「手動へ」「自動へ」で途中でも切り替えられます。「紙面へ」でそのまま紙面に戻り、×で再生を止めて戻ります。</p>
     <p class="deskHelp">横長の画面では表紙をめくると見開きになります。右から左へ、どちらのページでも吹き出しを押せます。ページ番号の両脇の ＋1 と −1 で、１ページずつ移れます。L キーで１ページ表示と見開きを切り替えます。</p>
-    <p class="deskHelp">F キーで全画面にすると、１段ずつ拡大して読めます。↑ ↓ キーかホイールで段を送り、L キーでセリフ一覧を開閉します。「全体」で１ページを見渡せます。全画面を閉じるには Esc キーを押してください。</p>
+    <p class="deskHelp">F キーで全画面にすると、１段ずつ拡大して読めます。↑ ↓ キーかホイールで段を送り、L キーでセリフ一覧を開閉します。「全体」で１ページを見渡せます。ムービーと全画面の紙面では、H キーで操作欄を隠せます。右下の上向きのボタンか H キーで戻せます。全画面を閉じるには Esc キーを押してください。</p>
     <p class="deskHelp"><span id="keyHint">← 進む　→ 戻る</span>（見開きでは２ページずつ）<br>Page Down で次の見開き、Page Up で前の見開きへ。スペースキーで再生・一時停止。</p>
     <label class="keyChoice">次へ進むキー<select id="advanceKey"><option value="ArrowLeft">← 左（原作と同じ）</option><option value="ArrowRight">→ 右</option></select></label>
     <p>スマホでは紙面を横に払ってページをめくります。拡大中は指で紙面を動かせます。</p>
@@ -127,6 +129,7 @@
    </details>
   </div>
  </aside>
+ <button id="paperShow" type="button" class="reveal" aria-controls="pageControls" aria-keyshortcuts="h" title="操作を表示（H）" aria-label="操作を表示"><svg aria-hidden="true"><use href="#foldControls"/></svg><span>操作を表示</span></button>
 </main>
 <dialog id="readingStyle" aria-labelledby="styleTitle">
  <form method="dialog">

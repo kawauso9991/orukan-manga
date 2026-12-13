@@ -705,3 +705,52 @@ body:has(#cinema[data-transition=out]) .bubble.cued{outline-color:transparent}
  #cinema[data-phase=next] #filmHold{animation:turnLight .36s ease-out both}
  @keyframes turnLight{from{box-shadow:0 0 20px #f3c47070}to{box-shadow:0 0 20px #f3c47013}}
 }
+
+/* Moving the transport off the page must also remove its tab stops. */
+#paperHide,.reveal,body.quiet #filmRail,body.screen.quiet #pageControls{display:none}
+#filmRail #filmHide,.screen #paperHide{display:inline-flex;align-items:center;justify-content:center;gap:.35em;color:#ffda9b;white-space:nowrap}
+.screen #paperHide{order:8;min-width:38px;min-height:38px;font-size:14px;letter-spacing:0;border-radius:7px;flex:none}
+.screen #paperHide:hover{background:#efc1771a}
+.screen:not(.compact) #paperHide span{display:none}
+.screen:not(.compact) .kicker{gap:6px}
+.screen.compact #full{order:9}
+body.quiet #cinema{grid-template-rows:minmax(0,1fr)}
+body.quiet.screen{--bar:0px;--fit:calc(100svh - 4px)}
+body.quiet.screen main{grid-template-columns:100%;grid-template-rows:var(--fit);padding:2px 0;gap:0}
+body.quiet.screen .spread{width:100%;max-width:none}
+body.quiet.screen:not(.wide) .spread{width:min(100%,calc(var(--fit)*.70671378));justify-self:center}
+body.quiet #filmShow,body.screen.quiet:not(.showingFilm) #paperShow{
+ display:flex;position:fixed;right:calc(env(safe-area-inset-right) + 5px);bottom:calc(env(safe-area-inset-bottom) + 3px);z-index:12;
+ min-width:44px;min-height:44px;align-items:center;justify-content:center;gap:.45em;border-radius:9px;
+ padding:5px 8px;touch-action:manipulation;font-size:13px;font-weight:600;line-height:1.3;
+ color:#ffdd9d;background:#06111b85;box-shadow:inset 0 0 0 1px #ffe1a62b;opacity:.52;
+}
+.reveal svg{width:19px;height:19px;transform:rotate(180deg)}
+.reveal span{display:none}
+body.quiet button.reveal:is(:hover,:focus-visible){opacity:1!important;background:#111e2d!important}
+@media(hover:hover) and (min-width:600px){button.reveal:is(:hover,:focus-visible) span{display:block}}
+@media(prefers-reduced-motion:no-preference){.reveal{transition:opacity .16s,background-color .16s}}
+@media(min-width:1421px) and (max-width:1560px){
+ body.compact.screen aside{gap:clamp(12px,calc(7vw - 87px),20px)}
+}
+@media(max-width:1490px){.compact #paperHide span{display:none}}
+@media(min-width:841px) and (max-width:995px){
+ body.compact.screen aside{gap:5px}
+ body.compact #zoom span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body.compact #zoom{width:33px}
+ body.compact .steps{min-width:203px}
+}
+@media(max-width:1070px){
+ #filmRail #filmHide{padding:0;width:39px}
+ #filmHide span{display:none}
+}
+@media(max-width:465px),(max-width:795px) and (max-height:449px){
+ #filmVoices>span,#filmPaper span{display:none}
+ .filmNav,.filmPrefs{gap:1px}
+ #filmRail #filmHide{width:34px}
+}
+@media(max-width:359px){
+ #filmRail #filmHide{width:31px}
+ #filmRail .filmPrefs button,.filmNav button,#filmRail .filmPick{min-width:31px;padding-inline:3px}
+ #filmRail .filmPrefs :is(#filmFull,#filmExit){width:31px}
+}
