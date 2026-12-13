@@ -308,3 +308,13 @@ select option{background:#152234}
  .how #lookup{font-size:13px}
 }
 @media(max-width:361px){.how #lookup svg{display:none}}
+
+/* Keep the last photograph and the transport clear as playback ends. */
+@media(min-width:841px){
+ .compact #note{bottom:calc(var(--bar) + 10px)}
+ #note.finished{font-size:13px;padding:5px 14px;bottom:6px}
+ .compact #note.finished{bottom:calc(var(--bar) + 6px)}
+}
+@media(max-width:840px){
+ #note.finished{top:calc(9px + env(safe-area-inset-top));bottom:auto;padding:7px 12px}
+}
