@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>指先の物語と全編ムービー｜オルカンに勝てん！</title>
+<meta name="description" content="57秒の短編「指先の物語」と、全107ページの動く漫画。男性と女性の語りを聴き比べたり、吹き出しからひと言ずつ読んだりできます。">
+<link rel="icon" href="./crown.svg">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#fff7e9;--gold:#f6c780;--soft:#bac4d4;--rule:#b8c2d333;--min:"Yu Mincho","Hiragino Mincho ProN","MS Mincho",serif;color-scheme:dark}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 19% 20%,#18283f,transparent 54%),#0b121f;font:15px/1.65 "Yu Gothic UI","Hiragino Sans",Meiryo,sans-serif;min-height:100vh}
+main{width:min(1350px,92%);margin:auto;padding-bottom:22px}
+header,.logo,nav,.bar,.credits,figure,section,.listen,.sample,.read,.places,.place,.link,.jump{display:flex;align-items:center}
+header,.bar,.credits{justify-content:space-between}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a:hover,button:hover{color:var(--gold)}
+:focus-visible{outline:3px solid #ffcf83;outline-offset:5px}
+button{background:none;padding:0;border:0}
+[hidden]{display:none!important}
+h1,h2,p,figure{margin:0}
+header{min-height:85px;border-bottom:1px solid var(--rule);gap:22px}
+.logo{gap:13px;font:700 clamp(21px,2.15vw,32px)/1.35 var(--min);letter-spacing:.045em}
+.logo img{width:39px}
+nav{gap:clamp(16px,2.7vw,46px);font-size:15px;font-weight:600;color:#f7f1e4}
+nav a{display:block;padding:10px 0}
+nav a:last-child{color:var(--gold)}
+.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(294px,1fr);gap:clamp(28px,4.2vw,66px);align-items:center;padding:clamp(25px,3.3vw,46px) 0}
+.cinema{min-width:0}
+.screen{position:relative;aspect-ratio:16/9;background:#070b11;box-shadow:0 15px 40px #0003;overflow:hidden;outline:1px solid #ecdbbf29}
+.screen video,.poster{position:absolute;inset:0;width:100%;height:100%;display:block}
+.poster{overflow:hidden;text-align:left;letter-spacing:.02em;color:var(--ink)}
+.poster>img{width:114%;height:auto;position:absolute;top:0;right:-4%}
+.poster:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#030918e8,transparent 69%),linear-gradient(90deg,#080e1f4d,transparent 84%);pointer-events:none}
+.filmType,.filmName,.play{position:absolute;left:6.6%;z-index:1}
+.filmType{bottom:37%;color:#ffda9e;font-size:clamp(14px,1.28vw,19px);letter-spacing:.23em;font-weight:600}
+.filmName{bottom:17.4%;font:700 clamp(37px,4.3vw,66px)/1.3 var(--min);letter-spacing:.1em}
+.play{bottom:6.5%;display:flex;align-items:center;gap:.72em;font-size:clamp(13px,1.16vw,17px);font-weight:600;letter-spacing:.08em}
+.play:before,.sample .symbol{content:"";display:inline-block;width:.73em;height:.79em;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+.play:before{color:var(--gold)}
+.poster:hover .filmName{color:#fff}
+.poster:focus-visible{outline-offset:-4px}
+.details{padding-bottom:4px}
+.eyebrow{display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--gold);letter-spacing:.15em;gap:14px}
+.eyebrow:before{content:'';width:38px;border-top:1px solid}
+.details h2{font:700 clamp(38px,3.7vw,57px)/1.3 var(--min);letter-spacing:.09em;margin:12px 0 7px}
+.intro{font-size:clamp(15px,1.26vw,18px);line-height:1.88;letter-spacing:.026em;color:#e2e6ec}
+.listen{gap:11px;flex-wrap:wrap;margin-top:clamp(20px,2.35vw,36px)}
+.listen>span{font-weight:600;color:#efdfcd;margin-right:4px}
+.sample{border:1px solid #a6b6d55e;padding:8px 16px;gap:10px;border-radius:5px;font-weight:600;min-height:43px}
+.sample[aria-pressed=true]{color:var(--gold);background:#ffb94912;border-color:var(--gold)}
+.sample.on .symbol{clip-path:none;width:.65em;height:.72em}
+.hint{color:var(--soft);font-size:13px;min-height:1.65em;margin:8px 0 21px;line-height:1.55}
+.read{justify-content:space-between;color:#30210c;background:linear-gradient(105deg,#ffdda2,#f5be65);min-height:58px;padding:8px 23px;border-radius:5px;font-size:18px;font-weight:700;letter-spacing:.09em}
+.read:hover{color:#151619;background:#ffe3af}
+.arrow{display:inline-block;width:12px;height:12px;transform:rotate(-45deg);border-right:2px solid currentColor;border-bottom:2px solid currentColor;margin-right:4px}
+.bar{border-top:1px solid var(--rule);padding:21px 0 18px;gap:14px}
+.bar h2{font:700 22px/1.45 var(--min);letter-spacing:.07em}
+.bar .link{color:var(--gold);gap:10px}
+.link .arrow,.jump .arrow{width:8px;height:8px;border-width:1.5px}
+.places{gap:28px;justify-content:space-between;align-items:stretch}
+.place{flex:1;gap:16px;min-width:0;padding:0 0 12px}
+.still{width:43%;aspect-ratio:1.63;overflow:hidden;position:relative;flex:none;outline:1px solid #e9d9c61f}
+.still img{position:absolute;max-width:none}
+.place:hover .still{outline-color:var(--gold)}
+.still .aoi{height:204%;width:auto;bottom:-1%;left:-8%}
+.still .kei{width:100%;top:-5%}
+
+.still .rei{width:204%;bottom:-3%;right:-2%}
+.page{font:italic 17px/1.2 Georgia,serif;color:var(--gold)}
+.place strong{display:block;line-height:1.6;font:700 clamp(15px,1.3vw,19px)/1.6 var(--min);margin:5px 0 1px}
+.jump{font-size:13px;gap:8px;color:var(--soft)}
+.credits{font-size:13px;color:var(--soft);margin-top:17px;padding-top:19px;border-top:1px solid var(--rule);gap:8px;flex-wrap:wrap}
+.credits b{color:#f3e8d7;font-weight:600}
+@media(min-width:1100px) and (max-height:950px){
+ main{width:min(92%,1350px,157svh);padding-bottom:11px}
+ header{min-height:clamp(62px,8.5svh,79px)}
+ .hero{padding:clamp(19px,3svh,36px) 0}
+ .bar{padding:15px 0 12px}
+ .place{padding-bottom:5px}
+ .credits{margin-top:12px;padding-top:11px}
+}
+@media(min-width:1100px) and (max-height:702px){
+ main{width:min(92%,1105px)}
+ .details h2{font-size:40px}
+ .listen{margin-top:18px}.read{min-height:48px}.hint{margin-bottom:15px}
+}
+@media(max-width:1090px){
+ .hero{gap:30px;grid-template-columns:minmax(0,1.65fr) minmax(315px,1fr)}
+ .place{gap:12px}.places{gap:15px}.still{width:39%;aspect-ratio:1.25}
+ .still .kei{width:125%;left:-10%}.still .rei{width:240%}
+ .sample{padding:7px 14px}.read{min-height:50px}
+}
+@media(max-width:840px){
+ main{width:min(94%,680px)}header{flex-wrap:wrap;gap:0;min-height:0;padding:15px 0 6px}
+ .logo{margin:0 auto;font-size:24px}.logo img{width:32px}
+ nav{width:100%;justify-content:center;font-size:14px;gap:7vw}
+ .hero{display:block;padding:19px 0 22px}
+ .details{padding:23px 8px 0}
+ .details h2{font-size:33px;margin:6px 0}
+ .listen{margin-top:18px}.hint{margin-bottom:16px}
+ .eyebrow{font-size:13px}.eyebrow:before{width:21px}.sample{padding:8px 18px}
+ .places{flex-direction:column;gap:14px}
+ .place{gap:20px}.still{width:41%;max-width:190px;aspect-ratio:1.56}
+ .place strong{font-size:18px}.still .kei{width:102%;left:0}.still .rei{width:206%}
+ .bar{padding:20px 3px 16px}.bar h2{font-size:19px;letter-spacing:.025em}
+ .bar .link{font-size:14px}.filmName{font-size:clamp(24px,7.6vw,45px);bottom:19%}.filmType{bottom:40%;font-size:13px}
+ .credits{margin-top:10px;padding-inline:4px}
+}
+@media(max-width:460px){
+ .logo{font-size:21px;gap:8px}nav{gap:6vw}.listen{gap:10px}
+ .intro{font-size:14px}.sample{padding:6px 13px}
+ .bar{flex-wrap:wrap}.bar h2{font-size:17px}
+ .bar .link{font-size:13px}.place strong{font-size:16px}
+ .place{gap:14px}.play{font-size:12px}
+ .credits{font-size:12px}
+}
+@media(max-width:360px){
+ .bar{display:grid;gap:5px}.sample{padding:5px 9px}.listen{gap:8px}
+ .logo{font-size:19px}nav{gap:4vw;font-size:13px}
+}
+.editions,.editions a,.tryMovie{display:flex;align-items:center;gap:10px}
+.editions{min-height:43px;gap:clamp(24px,3vw,46px);margin-top:9px}
+.editions>span{font-weight:600;color:#efdfcd}
+.editions a{font-weight:600;min-height:42px}
+.editions a:before{content:"";width:9px;height:11px;clip-path:polygon(0 0,100% 50%,0 100%);background:var(--gold);flex:none}
+.editions time{font:14px "Segoe UI",sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
+.tryMovie{padding:13px 22px;min-height:51px;margin-top:10px;color:#f8d499;border:1px solid #dfb47675;border-radius:5px;font-size:16px;font-weight:600}
+.tryMovie small{margin-left:auto;font-weight:400;color:var(--soft);font-size:13px}
+.tryMovie .arrow{margin-left:7px;width:10px;height:10px}
+.tryMovie:hover{background-color:#ffb6420c;border-color:var(--gold)}
+@media(min-width:1100px) and (max-height:950px){
+ main{width:min(92%,1350px,149svh)}
+ .hero{padding:clamp(15px,2.5svh,36px) 0 clamp(8px,1.65svh,25px)}
+ .editions{margin-top:3px}
+ .listen{margin-top:min(2.8svh,25px)}
+ .hint{margin-bottom:14px}
+}
+@media(min-width:841px) and (max-width:1090px){
+ .editions{gap:20px;font-size:14px}.editions a{gap:7px}.tryMovie{padding:10px 13px;font-size:15px}
+}
+@media(max-width:840px){
+ .editions{gap:24px;margin:6px 3px 0}
+ .details{border-top:1px solid var(--rule);margin-top:9px;padding:19px 6px 0}
+ .tryMovie{margin-top:8px;padding:11px 16px}.listen{margin-top:14px}
+}
+@media(max-width:510px){
+ .editions{font-size:13px;gap:6px;justify-content:space-between}
+ .editions a{gap:5px}.editions time{font-size:12px}
+ .editions a:before{width:7px;height:9px}
+ .tryMovie small{font-size:12px}
+}
+@media(max-width:365px){
+ .editions{margin-inline:2px;gap:8px}.editions a{display:grid;grid-template-columns:auto 1fr;gap:0 6px;line-height:1.4;padding-top:6px}
+ .editions time{grid-column:2}
+ .tryMovie{padding:10px 11px;font-size:14px;gap:3px}
+ .tryMovie .arrow{width:9px;height:9px}
+}
+.screen{container-type:inline-size}
+.posterText{position:absolute;left:6.6%;bottom:6.5%;z-index:1;display:grid;gap:clamp(2px,.9cqw,9px)}
+.posterText .filmName,.posterText .filmType,.posterText .play{position:static}
+.posterText .filmName{font-size:clamp(24px,8cqw,66px);line-height:1.25}
+.posterText .filmType{font-size:clamp(12px,2.3cqw,19px)}
+.posterText .play{font-size:clamp(12px,2cqw,17px);margin-top:1.35cqw}
+</style>
+<main>
+<header>
+ <h1 class="logo"><a href="../../" style="display:contents"><img src="./crown.svg" alt="">オルカンに勝てん！</a></h1>
+ <nav aria-label="ほかの読み方"><a href="../../read.html#p=1">原作を読む</a><a href="../../learn.html">学習版</a><a href="../../">作品トップ</a></nav>
+</header>
+<div class="hero">
+ <div class="cinema">
+  <div class="screen">
+   <video id="film" controls playsinline preload="none" aria-label="指先の物語　女性の語りと字幕付き" src="fingertip.mp4?v=565c47e51180"></video>
+   <button type="button" class="poster" id="watch"><img src="./cels/p045-contact.webp?v=f543b83ea2d1" alt=""><span class="posterText"><span class="filmType">短編</span><span class="filmName">指先の物語</span><span class="play">57秒の映像を観る</span></span></button>
+  </div>
+  <div class="editions" role="group" aria-label="全編ムービーの語りを選ぶ">
+   <span>全編を観る</span>
+   <a href="./#p=1&amp;voice=female&amp;watch=movie" data-full="female"><span>女性の語り</span><time datetime="PT56M">約56分</time></a>
+   <a href="./#p=1&amp;voice=male&amp;watch=movie" data-full="male"><span>男性の語り</span><time datetime="PT55M">約55分</time></a>
+  </div>
+ </div>
+ <div class="details">
+  <div class="eyebrow">本編　全107ページ</div>
+  <h2>動く漫画</h2>
+  <p class="intro">吹き出しを押して、ひと言ずつ。<br>「自動で読む」で全編をムービーに。</p>
+  <div class="listen"><span>語りを試聴</span>
+   <button class="sample" data-voice="male" type="button" aria-pressed="false"><span class="symbol"></span>男性</button>
+   <button class="sample" data-voice="female" type="button" aria-pressed="false"><span class="symbol"></span>女性</button>
+  </div>
+  <audio hidden id="clip" preload="none"></audio>
+  <p class="hint" id="hint" aria-live="polite">本編の途中でも声を切り替えられます。</p>
+  <a class="read" data-p="1" href="./#p=1"><span>表紙から読む</span><span class="arrow"></span></a>
+  <a class="tryMovie" data-p="63" data-line="p063-00" data-try="movie" href="./#p=63&amp;line=p063-00&amp;try=movie"><span>手動ムービーを試す</span><small>夕食の場面から</small><i class="arrow"></i></a>
+ </div>
+</div>
+<div class="bar"><h2>この場面から読む</h2><a class="link" href="./#p=1">本編を開く<i class="arrow"></i></a></div>
+<div class="places">
+ <a class="place" data-p="10" data-line="p010-06" href="./#p=10&amp;line=p010-06"><span class="still"><img class="kei" src="./cels/p010-sigh.webp?v=f1a92f92ccdd" alt=""></span><span><span class="page">P. 10</span><strong>慧が突っ伏すまで</strong><span class="jump">慧のぼやき <i class="arrow"></i></span></span></a>
+ <a class="place" data-p="27" data-line="p027-03" href="./#p=27&amp;line=p027-03"><span class="still"><img class="aoi" src="./cels/p027-retort.webp?v=83a4446608bf" alt=""></span><span><span class="page">P. 27</span><strong>先生ご自身なら？</strong><span class="jump">葵からの問い <i class="arrow"></i></span></span></a>
+ <a class="place" data-p="73" data-line="p073-07" href="./#p=73&amp;line=p073-07"><span class="still"><img class="rei" src="./cels/p073-brightproof.webp?v=484ca5e4b616" alt=""></span><span><span class="page">P. 73</span><strong>キャップエム</strong><span class="jump">怜の決め台詞 <i class="arrow"></i></span></span></a>
+</div>
+<footer class="credits"><span>原作　<b>kawauso</b>　　学習版・動く漫画 制作　<b>Astra6.3</b></span><span>音声　Qwen3-TTS</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),film=$('film'),clip=$('clip'),watch=$('watch'),choices=[...document.querySelectorAll('.sample')];
+function quiet(){clip.pause();choices.forEach(b=>b.classList.remove('on'))}
+function poster(){watch.hidden=false;film.inert=true}
+poster();
+watch.onclick=async()=>{
+ quiet();film.inert=false;watch.hidden=true;
+ if(film.ended)film.currentTime=0;
+ try{await film.play();film.focus({preventScroll:true})}
+ catch{if(film.error)location.href='fingertip.mp4?v=565c47e51180';else poster()}
+};
+film.onplay=quiet;film.onended=poster;
+clip.onended=quiet;
+let ticket=0;
+for(const b of choices)b.onclick=async()=>{
+ const again=b.classList.contains('on'),mark=++ticket;
+ quiet();film.pause();
+ if(again)return;
+ const who=b.dataset.voice;
+ choices.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ b.classList.add('on');
+ for(const a of document.querySelectorAll('a[data-p]'))a.hash='p='+a.dataset.p+'&voice='+who+(a.dataset.line?'&line='+a.dataset.line:'')+(a.dataset.try?'&try='+a.dataset.try:'');
+ $('hint').textContent=(who==='male'?'男性':'女性')+'の語りで本編を開きます。途中でも変更できます。';
+ clip.src='./voice/p002-03'+(who==='female'?'-female.mp3?v=1d16278c3':'.mp3?v=0cd39f222');
+ try{await clip.play()}catch{if(mark===ticket&&clip.error){quiet();$('hint').textContent='試聴用の音声を開けません。本編からも選べます。'}}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();film.pause()}});
+window.addEventListener('pagehide',()=>{quiet();film.pause()});
+</script>
+</html>

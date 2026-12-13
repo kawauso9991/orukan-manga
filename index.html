@@ -28,6 +28,10 @@
     .btn-motion .btn-label span { color: var(--lamp); padding-right: .3em; }
     .btn-motion .btn-note { color: var(--cream-dim); }
     .btn-motion:hover { background: #e7b46a24; border-color: var(--lamp); }
+    .film-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 6px; font-size:.855rem; margin:-8px 0 -4px; }
+    .film-links a { display:inline-flex; color:var(--lamp); text-underline-offset:4px; min-height:42px; align-items:center; padding:3px; }
+    .film-links a:hover { color:var(--cream); }
+    @media(max-width:414px) { .film-links { justify-content:center; flex-direction:column; } .film-links a { min-height:40px; } }
   </style>
 
   <!--
@@ -89,8 +93,9 @@
           </a>
           <a class="btn btn-motion" id="comic-link" href="assets/motion-comic/">
             <span class="btn-label"><span aria-hidden="true">♫</span> 動く漫画で読む</span>
-            <span class="btn-note">全107ページ。吹き出しを押して一言ずつ。自動送りにも対応。</span>
+            <span class="btn-note">吹き出しでひと言ずつ。自動再生なら、全107ページがムービーに。</span>
           </a>
+          <div class="film-links"><a class="film-guide" href="assets/motion-comic/start.html">▶　短編「指先の物語」57秒</a><a class="film-trial" href="assets/motion-comic/#p=63&amp;line=p063-00&amp;try=movie">手動ムービーを試す　→</a></div>
           <a class="btn btn-secondary" data-pdf href="https://github.com/kawauso9991/orukan-manga/releases/download/v19/orukan-v19-high-quality.pdf" download>
             <span class="btn-label">高画質PDFをダウンロード</span>
             <span class="btn-note">全107ページの高画質PDF（<span data-pdf-size>約315.2MB</span>）。保存して読みたい方へ。</span>
