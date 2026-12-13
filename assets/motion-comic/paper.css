@@ -620,10 +620,16 @@ body .startBar #auto svg{width:16px}
 }
 
 body.showingFilm,html:has(.showingFilm){overflow:hidden;overscroll-behavior:none}
-#cinema{position:fixed;inset:0;z-index:1000;background:#060b12;color:#f3f0e9;display:grid;grid-template-rows:minmax(0,1fr) auto;outline:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);user-select:none;overscroll-behavior:none;isolation:isolate}
+#cinema{position:fixed;inset:0;z-index:1000;background:transparent;overflow:hidden;color:#f3f0e9;display:grid;grid-template-rows:minmax(0,1fr) auto;outline:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);user-select:none;overscroll-behavior:none;isolation:isolate}
 #cinema:fullscreen{width:100%;height:100%}
-#filmView{position:relative;cursor:pointer;touch-action:manipulation;user-select:none;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 48% 50%,#1c283b 0,#080e17 70%,#03060a)}
-#screenFilm{display:block;flex:none;touch-action:manipulation;cursor:pointer;object-fit:contain;background:#080f19;box-shadow:0 0 80px #0007;transform-origin:var(--where)}
+#cinema[inert]{pointer-events:none}
+body[data-next]:not([data-next=""]) .bubble:not(.cued):not(.on):not(:focus-visible):hover:after{opacity:0}
+#filmMat{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 48% 50%,#1c283b 0,#080e17 70%,#03060a)}
+#cinema[data-transition] #filmView{overflow:visible}
+body:has(#cinema[data-transition=out]) .bubble.cued:after{opacity:0}
+body:has(#cinema[data-transition=out]) .bubble.cued{outline-color:transparent}
+#filmView{position:relative;cursor:pointer;touch-action:manipulation;user-select:none;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#screenFilm{display:block;flex:none;touch-action:manipulation;cursor:pointer;object-fit:contain;background:#080f19;box-shadow:0 0 80px #0007;transform-origin:0 0}
 #filmQuote{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0;overflow:hidden}
 #filmNote{position:absolute;inset:6% auto auto 50%;transform:translateX(-50%);max-width:94%;width:max-content;line-height:1.7;text-align:center;padding:8px 17px;border-radius:11px;color:#fbe1b4;font-size:clamp(14px,2.1vw,19px);background:#0a121ff2;border:1px solid #f7dcad42;box-shadow:0 8px 35px #0005}
 #filmRail{display:flex;flex-direction:column;align-items:center;padding:2px clamp(8px,2vw,38px) calc(9px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0d141e,#101722);border-top:1px solid #9dbcdc1c;font-size:clamp(13px,1.05vw,16px)}
@@ -678,7 +684,7 @@ body.showingFilm,html:has(.showingFilm){overflow:hidden;overscroll-behavior:none
 }
 @media(max-width:354px){#filmRail .filmActions{gap:4px}#filmRail #filmHold{min-width:117px}}
 @media(max-aspect-ratio:9/10),(max-width:600px) and (min-height:520px){
- #filmView{background:var(--hue,#081222)}#screenFilm{box-shadow:none}#filmQuote{position:relative;clip-path:none;width:min(94%,26em);height:5.6em;max-height:32%;margin:0 auto;flex:none;display:grid;align-content:center;font:600 clamp(18px,5.2vw,29px)/1.72 var(--serif);text-align:center;letter-spacing:.03em;text-wrap:balance;line-break:strict;overflow:visible}
+ #filmMat{background:var(--hue,#081222)}#screenFilm{box-shadow:none}#filmQuote{position:relative;clip-path:none;width:min(94%,26em);height:5.6em;max-height:32%;margin:0 auto;flex:none;display:grid;align-content:center;font:600 clamp(18px,5.2vw,29px)/1.72 var(--serif);text-align:center;letter-spacing:.03em;text-wrap:balance;line-break:strict;overflow:visible}
 }
 @media(max-height:449px){
  #filmRail{padding:0 5px env(safe-area-inset-bottom);font-size:12px}
@@ -696,10 +702,6 @@ body.showingFilm,html:has(.showingFilm){overflow:hidden;overscroll-behavior:none
  .filmActions{grid-column:1/-1;grid-row:1;gap:7px}
 }
 @media(prefers-reduced-motion:no-preference){
- #cinema{animation:shutter .26s ease-out both}
- #screenFilm{animation:intoShot .36s cubic-bezier(.18,.71,.24,1) both}
  #cinema[data-phase=next] #filmHold{animation:turnLight .36s ease-out both}
- @keyframes shutter{from{opacity:.17}to{opacity:1}}
- @keyframes intoShot{from{transform:scale(.92)}to{transform:none}}
  @keyframes turnLight{from{box-shadow:0 0 20px #f3c47070}to{box-shadow:0 0 20px #f3c47013}}
 }
