@@ -139,6 +139,10 @@
 #translated-lines { margin-top:14px; }
 #translated-lines dt { color:#45586a; font: 1em/1.55 Georgia,serif; }
 #translated-lines dd { margin: .35em 0 1em; padding-bottom: 12px; line-height:1.85; border-bottom: 1px solid var(--line); }
+#translated-lines .alternate-reading { margin-top:5px; font:normal max(.85em,14px)/1.65 sans-serif; }
+#translated-lines .alternate-reading summary { padding-block:6px; color:var(--teal); cursor:pointer; font-weight:600; }
+#translated-lines .alternate-reading p { margin:3px 0; }
+#translated-lines .alternate-reading p:last-child { padding:6px 10px; border-left:3px solid #c4762c; background:#fff1db; }
 #translated-lines .figure-check { display:block; color:#82380d; background:#fff1db; margin-top:6px; padding:5px 10px; border-left:3px solid #c4762c; font:normal max(.85em,14px)/1.6 sans-serif; }
 .source-languages { display:flex; flex-wrap:wrap; gap:4px; margin:12px 0 4px; }
 .source-languages button { min-height:40px; padding:6px 9px; color:var(--teal); font-size:max(.88em,14px); border-bottom:2px solid transparent; }

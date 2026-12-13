@@ -11,6 +11,68 @@ import {
   numberMismatch,
 } from "./engine.mjs";
 
+// The local en-ja model sometimes turns an indefinite article into a
+// numeral. Never edit the translation or touch the source displayed to a
+// reader. A second, case-only pass is limited to two well-defined contexts.
+// "A share", "A year", currencies and other legitimate counts stay intact.
+export async function translateLine(text, worker, signal) {
+  if (!/[a-zA-Z]/.test(text)) return { ja: text };
+  const ja = await worker.translate(text);
+  const original = { ja };
+  if (
+    signal.aborted ||
+    !ja.startsWith("1") ||
+    !numberMismatch(text, ja) ||
+    numberMismatch(text, ja.slice(1))
+  )
+    return original;
+  const noun =
+    /^A (?:portfolio|benchmark|fund|mutual fund|stock index|market index)\b/.test(
+      text,
+    ) && /^1[ァ-ヶー]/.test(ja);
+  // Fees are especially sensitive to negation and qualifiers. Accept only
+  // a simple, affirmative percentage charge with the same meaning in all
+  // three readings. No exception, currency or time condition can be elided.
+  const annual =
+    /^An annual (?:fee|charge) of \d+(?:\.\d+)?(?:%| percent) (?:is charged|applies)\.?$/.test(
+      text,
+    ) &&
+    /^1年(?:会費|間?の?手数料)(?:は|の)?\d+(?:\.\d+)?%が(?:課金され|課され|かかり)ます。?$/.test(
+      ja.normalize("NFKC"),
+    );
+  if (!noun && !annual) return original;
+  // Only use a complete second output with the original numerical signature.
+  // A failed optional pass must not lose a successful first translation.
+  let alternative;
+  try {
+    alternative = await worker.translate("a" + text.slice(1));
+  } catch (err) {
+    if (signal.aborted) throw err;
+    return worker.active ? original : { ...original, stopped: true };
+  }
+  if (!alternative || numberMismatch(text, alternative)) return original;
+  const equivalent = noun
+    ? ja === "1" + alternative
+    : /^毎年\d+(?:\.\d+)?%の(?:手数料|費用|料金)が(?:課され|かかり|請求され)ます。?$/.test(
+        alternative.normalize("NFKC"),
+      );
+  return equivalent ? { ja: alternative, first: ja } : original;
+}
+
+function firstReading(first) {
+  const details = document.createElement("details");
+  details.className = "alternate-reading";
+  const summary = document.createElement("summary");
+  summary.textContent = "最初の訳も見る";
+  const note = document.createElement("p");
+  note.textContent =
+    "文頭の「A」や「An」が数字の「1」になった可能性があります。上の文は、最初の一文字を小文字にして訳し直したものです。";
+  const initial = document.createElement("p");
+  initial.textContent = first;
+  details.append(summary, note, initial);
+  return details;
+}
+
 // The form and its workers are scoped to this dialog. No source text, filename,
 // or result is written to history, storage, analytics or the network.
 export function translateForm(root, source, link) {
@@ -314,7 +376,11 @@ export function translateForm(root, source, link) {
           i,
           chunks.length,
         );
-        const ja = /[a-zA-Z]/.test(text) ? await worker.translate(text) : text;
+        const { ja, first, stopped } = await translateLine(
+          text,
+          worker,
+          signal,
+        );
         if (signal.aborted) return;
         const dt = document.createElement("dt"),
           dd = document.createElement("dd");
@@ -322,6 +388,7 @@ export function translateForm(root, source, link) {
         dt.translate = false;
         dt.textContent = text;
         dd.textContent = ja;
+        if (first) dd.append(firstReading(first));
         if (numberMismatch(text, ja)) {
           const caution = document.createElement("small");
           caution.className = "figure-check";
@@ -331,6 +398,18 @@ export function translateForm(root, source, link) {
         }
         entries.append(dt, dd);
         output.hidden = false;
+        if (stopped) {
+          worker = null;
+          note(
+            status,
+            "再翻訳の途中で処理が止まりました。この文は最初の訳を表示しています。" +
+              (i + 1 < chunks.length
+                ? "残りは、英文を短く区切ってもう一度お試しください。"
+                : ""),
+            true,
+          );
+          return;
+        }
       }
       const flagged = entries.querySelectorAll(".figure-check").length;
       note(

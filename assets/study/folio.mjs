@@ -12,7 +12,7 @@ import {
   sourceType,
   validSource,
 } from "./sources.mjs";
-import { translateForm } from "./translate.mjs";
+import { translateForm } from "./translate.mjs?v=6";
 
 const code = (i) => String(i).padStart(2, "0");
 const outbound = (url, text, cls = "") =>

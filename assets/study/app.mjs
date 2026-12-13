@@ -1,7 +1,7 @@
 import { pages } from "./pages.mjs?v=5";
 import { script, speakerLabel } from "./voices.mjs";
 import { topics, byKey } from "./topics.mjs?v=5";
-import { folio, refCards as refs } from "./folio.mjs";
+import { folio, refCards as refs } from "./folio.mjs?v=6";
 import { findSources, sourceLanguages, validSource } from "./sources.mjs";
 import { library } from "./library.mjs";
 import { pairs, routes } from "./revisit.mjs";
