@@ -63,3 +63,7 @@ section {
     margin: auto;
   }
 }
+
+article section .ref:has(+.article-digest){ border:0; padding-bottom:3px; }
+.article-digest { display:block; width:fit-content; padding:6px 2px 12px; font-weight:700; color:var(--teal); font-size:.96rem; }
+.article-digest + .ref { border-top:1px solid var(--line); }

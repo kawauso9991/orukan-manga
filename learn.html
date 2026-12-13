@@ -7,7 +7,7 @@
     <title>学びながら読む｜オルカンに勝てん！</title>
     <meta
       name="description"
-      content="kawausoの全107ページの投資まんが。吹き出しから原典をたどり、9つの実験、付箋、復習クイズで読み返せます。"
+      content="kawausoの全107ページの投資まんが。文献90件の日本語要約付き。英文は端末内で日本語に翻訳できます。9つの場面で選んだ答えを、挿絵入りの一冊にできます。"
     />
     <link
       rel="canonical"
@@ -19,7 +19,7 @@
     />
     <meta
       property="og:description"
-      content="吹き出しから90件の資料へ。9つの実験と復習クイズで、漫画の疑問を自分で確かめられます。"
+      content="文献90件の日本語要約と、英文を日本語に訳す機能付き。自分で描いた予想と漫画の続きを読み比べられます。"
     />
     <meta property="og:type" content="book" />
     <meta
@@ -29,8 +29,11 @@
     <meta property="og:image:alt" content="投資まんが『オルカンに勝てん！』" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/study/mark.svg" />
-    <link rel="stylesheet" href="assets/study/study.css?v=2" />
-    <script type="module" src="assets/study/app.mjs?v=2"></script>
+    <link rel="stylesheet" href="assets/study/study.css?v=3" />
+    <link rel="stylesheet" href="assets/study/reader.css?v=5" />
+    <link rel="stylesheet" href="assets/study/folio.css?v=1" />
+    <link rel="stylesheet" href="assets/study/casebook.css?v=1" />
+    <script type="module" src="assets/study/app.mjs?v=5"></script>
   </head>
   <body>
     <div id="shell">
@@ -63,11 +66,15 @@
         <section class="sheet" aria-label="漫画">
           <div class="tools">
             <button id="toc"><span data-icon="menu"></span>目次</button>
+            <button class="try-leaf" id="try-page" hidden aria-haspopup="dialog"></button>
+            <button class="try-leaf" id="try-peer" hidden aria-haspopup="dialog"></button>
             <span id="chapter"></span>
             <span class="spacer"></span>
             <div id="paper-sizes" role="group" aria-label="漫画の表示">
               <button data-paper="read" title="大きく表示して縦にスクロール">大きく</button>
               <button data-paper="fit" title="ページ全体を表示">全体</button>
+              <button data-paper="spread" title="右から左へ、２ページずつ読む">見開き</button>
+              <button data-paper="rows" title="コマを段ごとに拡大。↑↓ またはホイールで送る">段送り</button>
             </div>
             <button
               id="hints"
@@ -76,29 +83,43 @@
             >
               <span data-icon="spark"></span>
             </button>
-            <button id="pin"><span data-icon="pin"></span>付箋</button>
+            <button id="pin" title="付箋を貼る" aria-label="付箋"><span data-icon="pin"></span><span class="pin-name">付箋</span></button>
             <button id="zoom" title="ページを拡大" aria-label="ページを拡大">
               <span data-icon="zoom"></span>
             </button>
           </div>
           <div id="stage" tabindex="0" role="region" aria-label="漫画のページ">
-            <div id="paper">
-              <img
-                id="page"
-                alt=""
-                width="1200"
-                height="1698"
-                fetchpriority="high"
-              />
-              <div id="areas"></div>
+            <div id="deck">
+              <div id="slice">
+                <div id="paper">
+                  <img
+                    id="page"
+                    alt=""
+                    width="1200"
+                    height="1698"
+                    fetchpriority="high"
+                  />
+                  <div id="areas"></div>
+                </div>
+              </div>
+              <div id="mate" hidden>
+                <img id="other-page" alt="" width="1200" height="1698" />
+                <div id="other-areas"></div>
+              </div>
             </div>
+            <span id="turn-guide" aria-hidden="true" hidden></span>
             <p id="image-error" hidden>
               画像を読み込めませんでした。<button id="retry">再試行</button>
             </p>
           </div>
           <div id="strip">
-            <button id="prev" aria-label="前のページ">
-              <span data-icon="left"></span>
+            <div id="row-nav" hidden>
+              <button id="row-up" aria-label="前の段" title="前の段（↑）"><span data-icon="up"></span></button>
+              <span id="row-counter"></span>
+              <button id="row-down" aria-label="次の段" title="次の段（↓）"><span data-icon="down"></span></button>
+            </div>
+            <button id="prev" title="前のページ（→）" aria-label="前のページ">
+              前へ
             </button>
             <label
               ><input
@@ -108,7 +129,7 @@
                 max="107"
                 aria-label="ページ番号"
               />
-              / 107</label
+              <span id="both-pages"></span><span class="out-of"> / 107</span></label
             >
             <input
               id="slider"
@@ -118,12 +139,17 @@
               value="1"
               aria-label="ページを移動"
             />
-            <button id="next" aria-label="次のページ">
-              <span data-icon="right"></span>
+            <button id="next" title="次のページ（←）" aria-label="次のページ">
+              次へ
             </button>
+            <button id="reader-help" title="読み方・キー操作" aria-label="読み方・キー操作">？</button>
+            <button id="toggle-aside" aria-controls="companion" title="解説を隠す（L）" aria-expanded="true"><span data-icon="side"></span><span>解説</span></button>
+            <button id="full-view" aria-pressed="false" title="全画面（F）" aria-label="全画面"><span data-icon="expand"></span><span>全画面</span></button>
           </div>
+          <div class="reader-status" id="reading-live" aria-live="polite" aria-atomic="true"></div>
         </section>
         <aside id="companion" aria-label="学習と読み返し">
+          <div id="splitter" role="separator" aria-orientation="vertical" aria-label="解説の幅を調節" tabindex="0" title="ドラッグか左右キーで解説の幅を変更、ダブルクリックで元に戻す"></div>
           <nav id="tabs" aria-label="学習メニュー"></nav>
           <div id="panel" tabindex="-1">
             <p>漫画と資料を準備しています。</p>

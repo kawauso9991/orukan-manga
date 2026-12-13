@@ -1,4 +1,5 @@
-import { blank, decode, uid, sameNote } from "./model.mjs";
+import { combineRecords, sameEntry } from "./records.mjs";
+import { blank, decode, uid, sameNote } from "./model.mjs?v=5";
 export const storageKey = "orukan-study-v1";
 // Reapply only this tab's edits. Never discard a second writer's text on conflict.
 export function reconcile(base, local, remote) {
@@ -26,6 +27,7 @@ export function reconcile(base, local, remote) {
       v: 1,
       p: local.p,
       notes: [...changed, ...remaining.values()],
+      records: combineRecords(base.records,local.records,remote.records,uid),
       answers,
       seen: [...new Set([...local.seen, ...remote.seen])],
       hints: local.hints === base.hints ? remote.hints : local.hints,
@@ -38,13 +40,17 @@ const rescuePrefix = storageKey + "-pending-";
 export function changes(base, current) {
   const before = new Map(base.notes.map((n) => [n.id, n]));
   const after = new Map(current.notes.map((n) => [n.id, n]));
+  const older = new Map((base.records || []).map(r=>[r.id,r]));
+  const newer = new Map((current.records || []).map(r=>[r.id,r]));
   return JSON.stringify({
     base: {
       ...base,
+      records: (base.records||[]).filter(r=>!sameEntry(newer.get(r.id),r)),
       notes: base.notes.filter((n) => !sameNote(n, after.get(n.id))),
     },
     current: {
       ...current,
+      records: (current.records||[]).filter(r=>!sameEntry(older.get(r.id),r)),
       notes: current.notes.filter((n) => !sameNote(n, before.get(n.id))),
     },
   });
@@ -84,7 +90,26 @@ function fallbackLock(fn) {
     };
   });
 }
+// A malformed or oversized rescue must never hide a valid primary journal.
+// Failed snapshots remain untouched in storage. Only applied snapshots may
+// be removed after verifying a successful write. Try them again on every read.
+export function recover(result,entries) {
+  const snapshots=[],deferred=[];
+  for(const [key,str] of entries) {
+    if(str===null)continue;
+    try {
+      result=applyChanges(result,str);
+      snapshots.push([key,str]);
+    }catch{
+      let data;
+      try { data=decode(JSON.stringify(JSON.parse(str).current)); } catch {}
+      deferred.push({data,raw:str});
+    }
+  }
+  return {result,snapshots,deferred};
+}
 export function journal({ get, set, warn, repaint }) {
+  let deferred=[];
   let base = blank(),
     blocked = false,
     dirty = false,
@@ -97,14 +122,9 @@ export function journal({ get, set, warn, repaint }) {
     const keys = Object.keys(localStorage)
       .filter((k) => k.startsWith(rescuePrefix))
       .sort();
-    const snapshots = [];
-    for (const key of keys) {
-      const str = localStorage.getItem(key);
-      if (str === null) continue;
-      result = applyChanges(result, str);
-      snapshots.push([key, str]);
-    }
-    return { result, snapshots };
+    const recovered=recover(result,keys.map(key=>[key,localStorage.getItem(key)]));
+    deferred=recovered.deferred;
+    return recovered;
   };
   const fail = () => {
     dirty = true;
@@ -208,5 +228,10 @@ export function journal({ get, set, warn, repaint }) {
     }
     if (dirty) save();
   });
-  return { save, unsaved: () => dirty && !pending, blocked: () => blocked };
+  function drafts() {
+    if(!dirty)return [];
+    const prior=new Map(base.records.map(r=>[r.id,r]));
+    return get().records.filter(r=>!sameEntry(prior.get(r.id),r)).map(r=>r.id);
+  }
+  return { save, drafts, deferred:()=>deferred, unsaved: () => dirty && !pending, blocked: () => blocked };
 }

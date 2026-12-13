@@ -1,7 +1,8 @@
-import { pages } from "./pages.mjs?v=2";
+import { pages } from "./pages.mjs?v=5";
 import { script, speakerLabel } from "./voices.mjs";
-import { topics, byKey } from "./topics.mjs";
-import { guides } from "./guides.mjs";
+import { topics, byKey } from "./topics.mjs?v=5";
+import { folio, refCards as refs } from "./folio.mjs";
+import { findSources, sourceLanguages, validSource } from "./sources.mjs";
 import { library } from "./library.mjs";
 import { pairs, routes } from "./revisit.mjs";
 import {
@@ -18,17 +19,21 @@ import {
   dayIndex,
   revisitPage,
   topicMatches,
-} from "./model.mjs";
-import { labs, forPage, runLab } from "./labs.mjs?v=2";
-import { scene } from "./scenes.mjs";
-import { icon, esc } from "./icons.mjs";
+} from "./model.mjs?v=5";
+import { labs, forPage, runLab } from "./labs.mjs?v=5";
+import { scene } from "./scenes.mjs?v=5";
+import { icon, esc } from "./icons.mjs?v=3";
+import { reader } from "./reader.mjs?v=5";
+import { casebook } from "./casebook.mjs";
+import { fileEntry, stageKey, quickChoice } from "./file-pages.mjs";
+let viewer, atlas, fileRoom;
 
 const $ = (id) => document.getElementById(id);
 const panel = $("panel"),
   modal = $("modal"),
   art = $("page"),
   paper = $("paper");
-import { journal } from "./journal.mjs";
+import { journal } from "./journal.mjs?v=5";
 const tabs = {
   page: ["book", "解説"],
   library: ["library", "図書室"],
@@ -62,6 +67,7 @@ let book,
   lab = "",
   query = "",
   libType = "terms",
+  sourceLang = "all",
   filter = -1,
   rev = "all",
   qIndex = dayIndex(),
@@ -94,6 +100,7 @@ let log;
 function save() {
   return log.save().then((ok) => {
     if (ok) issues.clear();
+    fileRoom?.status();
     return ok;
   });
 }
@@ -123,6 +130,10 @@ function syncHash() {
     ["again", "lab", "library", "quiz", "notes"].includes(tab)
   )
     params.set("view", tab);
+  if (tab === "library" && libType !== "terms") params.set("shelf", libType);
+  if (tab === "library" && libType === "refs" && sourceLang !== "all") params.set("lang", sourceLang);
+  if (atlas?.current) params.set("ref", atlas.current);
+  if (fileRoom?.current) params.set("file",fileRoom.current);
   if (tab === "lab" && lab) params.set("lab", lab);
   if (tab === "quiz") params.set("q", quizzes[qIndex].id);
   if (route !== null) params.set("route", route);
@@ -132,6 +143,10 @@ function syncHash() {
 }
 function fromHash() {
   const args = new URLSearchParams(location.hash.slice(1));
+  const ref = Number(args.get("ref"));
+  if (fileRoom.current && !fileRoom.close()) return syncHash();
+  if (atlas.current && !atlas.close()) return syncHash();
+  const hasFile = ["1","book"].includes(args.get("file"));
   const n = Number(args.get("p")),
     v = args.get("view"),
     t = args.get("term"),
@@ -147,6 +162,11 @@ function fromHash() {
       ? r
       : null;
   tab = Object.hasOwn(tabs, v) ? v : "page";
+  if (tab === "library") {
+    sourceLang = Object.hasOwn(sourceLanguages,args.get("lang")) ? args.get("lang") : "all";
+    libType = ["pages", "refs"].includes(args.get("shelf")) ? args.get("shelf") : "terms";
+    query = "";
+  }
   term = tab === "page" && validKey(t) ? t : "";
   lab = labs.some((a) => a[0] === l) ? l : "";
   visit();
@@ -160,8 +180,10 @@ function fromHash() {
       Number.isInteger(pair) &&
       pairs[pair]?.[0] === p
     )
-      showPair(pair);
+      if (!validSource(ref) && !hasFile) showPair(pair);
   }
+  if (validSource(ref)) atlas.open(ref);
+  else if (hasFile) fileRoom.open(args.get("file")==="book"?"book":stageKey(p));
 }
 function visit() {
   store.p = p;
@@ -175,7 +197,7 @@ function jump(n, preserve = false) {
   if (!validPage(n)) return;
   if (modal.open) modal.close();
   if (!preserve && n !== p && (!returnPage || route !== null))
-    returnPage = { p, route, tab, term, lab, panelTop: panel.scrollTop, paperTop: $("stage").scrollTop };
+    returnPage = { p, route, tab, term, lab, panelTop: panel.scrollTop, row: viewer.snapshot(), paperTop: $("stage").scrollTop };
   if (!preserve) route = null;
   if (placing) updatePlacement(false);
   p = n;
@@ -187,48 +209,21 @@ function jump(n, preserve = false) {
   if (isNarrow()) window.scrollTo(0, 0);
   return saved;
 }
-function adjacent(d) {
-  const seq = series();
-  return seq ? seq[seq.indexOf(p) + d] : p + d;
-}
 function preferences() {
   const shell = $("shell");
-  for (const [name, choices, fallback] of [
-    ["type", ["small", "normal", "large"], "normal"],
-    ["paper", ["fit", "read"], "read"],
-  ]) {
-    const storage = "orukan-study-" + name;
-    const controls = [...document.querySelectorAll("button[data-" + name + "]")];
-    function apply(value, save = false) {
-      const stage = $("stage");
-      const ratio = (stage.scrollTop + stage.clientHeight / 2 - paper.offsetTop) /
-        Math.max(1, paper.clientHeight);
-      shell.dataset[name] = choices.includes(value) ? value : fallback;
-      for (const b of controls)
-        b.setAttribute("aria-pressed", b.dataset[name] === shell.dataset[name]);
-      if (!save) return;
-      fit();
-      if (!isNarrow()) {
-        stage.scrollTop = paper.offsetTop + ratio * paper.clientHeight - stage.clientHeight / 2;
-        if (term) revealSpot(term);
-      }
-      try { localStorage.setItem(storage, shell.dataset[name]); } catch {}
-    }
-    let value;
-    try { value = localStorage.getItem(storage); } catch {}
-    apply(value);
-    for (const b of controls) b.onclick = () => apply(b.dataset[name], true);
+  const controls = [...document.querySelectorAll("button[data-type]")];
+  function apply(value) {
+    shell.dataset.type = ["small", "normal", "large"].includes(value) ? value : "normal";
+    for (const b of controls)
+      b.setAttribute("aria-pressed", b.dataset.type === shell.dataset.type);
   }
-}
-function fit() {
-  const stage = $("stage");
-  const reading = !isNarrow() && $("shell").dataset.paper === "read";
-  const available = stage.clientWidth - (isNarrow() ? 12 : 32);
-  const full = (stage.clientHeight - (isNarrow() ? 4 : 14)) * 1200 / 1698;
-  const wider = Math.max(full, Math.min(900, Math.max(680, innerWidth * 0.55)));
-  const w = Math.max(1, Math.min(available, reading ? wider : full));
-  paper.style.width = w + "px";
-  paper.style.height = (w * 1698) / 1200 + "px";
+  let value;
+  try { value = localStorage.getItem("orukan-study-type"); } catch {}
+  apply(value);
+  for (const b of controls) b.onclick = () => {
+    apply(b.dataset.type);
+    try { localStorage.setItem("orukan-study-type", shell.dataset.type); } catch {}
+  };
 }
 function revealSpot(key) {
   const stage = $("stage");
@@ -239,6 +234,7 @@ function revealSpot(key) {
     const y = r.top + scrollY;
     window.scrollTo(0, y + Math.min(r.height, innerHeight / 2) < innerHeight - 30 ? 0 : y - Math.max(35, (innerHeight - r.height) / 2));
   } else if (spot) {
+    if (viewer.focusAt((parseFloat(spot.style.top)+parseFloat(spot.style.height)/2)/100)) return;
     const r = spot.getBoundingClientRect(), box = stage.getBoundingClientRect();
     if (r.top < box.top + 16 || r.bottom > box.bottom - 14)
       stage.scrollTop += r.top - box.top + (r.height - box.height) / 2;
@@ -247,8 +243,8 @@ function revealSpot(key) {
 function updatePaper() {
   const page = current(),
     data = book.pages[p - 1];
-  const pageChanged = art.getAttribute("src") !== data.src;
-  if (pageChanged) {
+  if (art.dataset.n !== String(p)) {
+    art.dataset.n = String(p);
     $("image-error").hidden = true;
     art.src = data.src;
     art.alt = "P." + p + " " + page.title;
@@ -260,14 +256,18 @@ function updatePaper() {
     : book.chapters.filter((c) => c.page <= p).at(-1).title;
   $("num").value = p;
   $("slider").value = p;
-  $("prev").disabled = !validPage(adjacent(-1));
-  $("next").disabled = !validPage(adjacent(1));
   $("slider").style.setProperty("--pct", ((p - 1) / 106) * 100 + "%");
   $("hints").setAttribute("aria-pressed", store.hints);
   $("pin").classList.toggle("active", placing);
   paper.classList.toggle("placing", placing);
-  const marks = store.notes.filter((m) => m.p === p);
-  $("areas").innerHTML = placing
+  $("areas").innerHTML = areasFor(p);
+  viewer.paint();
+  if (term && !isNarrow()) revealSpot(term);
+}
+function areasFor(number) {
+  const page = pages[number-1];
+  const marks = store.notes.filter((m) => m.p === number);
+  return placing
     ? ""
     : (store.hints
         ? page.areas
@@ -276,7 +276,7 @@ function updatePaper() {
                 '<button data-act="term" data-id="' +
                 key +
                 '" class="hot ' +
-                (term === key ? "lit" : "") +
+                (number === p && term === key ? "lit" : "") +
                 '" aria-label="' +
                 esc((i + 1) + "　" + scene(page.page, key)[0]) +
                 '" title="' +
@@ -317,35 +317,6 @@ function updatePaper() {
             "</button>",
         )
         .join("");
-  fit();
-  if (pageChanged) $("stage").scrollTop = 0;
-  if (term && !isNarrow()) revealSpot(term);
-}
-function refs(list) {
-  return list
-    .map(
-      (r) =>
-        '<a class="ref" target="_blank" rel="noopener noreferrer" href="' +
-        esc(r.url) +
-        '"><span><small>' +
-        (r.id > 85 ? "追加資料" : r.id > 77 ? "小話・参考" : "本編の出典") +
-        "　" +
-        r.lang +
-        (/\.pdf($|\?)/i.test(r.url)
-          ? " PDF"
-          : /\.(xlsx|csv)($|\?)/i.test(r.url) || [73, 74].includes(r.id)
-            ? " 表データ"
-            : "") +
-        "</small>" +
-        esc(r.title) +
-        (guides[r.id]
-          ? '<small class="summary">' + esc(guides[r.id]) + "</small>"
-          : "") +
-        "</span>" +
-        icon("external") +
-        "</a>",
-    )
-    .join("");
 }
 function direct() {
   const ids = library.slice(1).filter((r) => r.pages.includes(p));
@@ -410,7 +381,7 @@ function showPage() {
     ) +
     '<p class="intro">' +
     info.guide +
-    "</p>";
+    "</p>" + fileEntry(store,p);
   if (series() && series().at(-1) === p)
     html += action("tab", "again", "別のコースを読む");
   html +=
@@ -449,6 +420,7 @@ function showPage() {
     button("new", "", icon("pin") + " ここに付箋") +
     button("page-quiz", p, "一問解く " + icon("arrow")) +
     "</div>";
+  if (p === 1) html += button("all-refs", "", icon("library") + " 90件の日本語要約と英文翻訳 " + icon("right"), "row");
   if (p === 1 || p === 2 || p === 7)
     html +=
       '<p class="fine">掲載内容は学習用で、特定商品の売買を勧めるものではありません。</p>';
@@ -491,7 +463,7 @@ function showTerm() {
       more.map(({key}) => button("term", key, esc(scene(p,key)[0]) + icon("right"))).join("") + '</div>' : "") +
     '<h3>もっと読む　' + resources.length + "件</h3>" +
     refs(resources) +
-    "<small>外部資料は別タブで開きます。一部は英語・要登録です。</small>" +
+    "<small>資料名を押すと原文が別のタブで開きます。一部は会員登録が必要です。</small>" +
     (others ? '<details class="ruled"><summary>ほかの場面を読み比べる　' +
       near.length + '件</summary>' + others + '</details>' : "") +
     "<h3>関連する言葉</h3>" +
@@ -587,26 +559,20 @@ function results() {
       })
       .join("");
   }
-  return refs(
-    library
-      .slice(1)
-      .filter((r) =>
-        norm(
-          [
-            r.title,
-            r.lang,
-            r.url,
-            guides[r.id] || "",
-            ...topics.filter((t) => t.refs.includes(r.id)).map((t) => t.title),
-          ].join(" "),
-        ).includes(q),
-      )
-      .sort((a, b) => b.lang.localeCompare(a.lang, "ja")),
-  );
+  return refs(findSources(query, sourceLang));
+}
+function languages() {
+  return '<div class="source-languages" role="group" aria-label="原文の言語">' +
+    Object.entries(sourceLanguages).map(([key, label]) =>
+      '<button data-act="language" data-id="' + key + '" aria-pressed="' + (key === sourceLang) + '">' +
+      label + ' ' + findSources("", key).length + '</button>'
+    ).join("") + "</div>";
 }
 function libraryView() {
   return (
     header("資料を探す", "図書室") +
+    (libType === "terms" && !query ? button("lib", "refs",
+      icon("translate") + " 日本語要約・英文翻訳 " + icon("right"), "source-entry") : "") +
     '<label class="search">' +
     icon("search") +
     '<input id="search" type="search" placeholder="用語・資料名・場面を検索" aria-label="図書室を検索" value="' +
@@ -625,7 +591,7 @@ function libraryView() {
     "</div>" +
     (libType === "pages"
       ? '<p class="fine">本編のセリフや場面の解説から探せます。セリフは検索用に一部表現を整えています。</p>'
-      : "") +
+      : libType === "refs" ? languages() + '<p class="fine">要約はすべて日本語です。英文を貼り付けたり、手元のPDFを選んだりして翻訳できます。</p>' : "") +
     '<div id="results">' +
     (results() || "<p>該当なし。別の言葉や分類を試してください。</p>") +
     "</div>"
@@ -641,7 +607,9 @@ function labView() {
   const item = labs.find((l) => l[0] === lab);
   return (
     button("tab", "lab", icon("left") + " 実験一覧", "back") +
-    '<div id="experiment"></div><h3>解説と原典</h3>' +
+    '<div id="experiment"></div>' +
+    (p===item[1]&&stageKey(p)?fileEntry(store,p):"") +
+    '<h3>解説と原典</h3>' +
     topic(lab) +
     go(item[1], "漫画 P." + item[1]) +
     button("question", lab, "一問解く", "chip")
@@ -651,6 +619,7 @@ function showAgain() {
   const pick = revisitPage(store);
   return (
     header("別の視点で", "二周目の読書") +
+    fileEntry(store,p,true) +
     (pick
       ? go(
           pick,
@@ -736,7 +705,10 @@ function noteView() {
   return (
     header("自分だけの読書ノート", "付箋　" + store.notes.length + "枚") +
     action("new", "", "P." + p + " に付箋を貼る", "pin") +
+    (store.records.length ? fileEntry(store,p,true) : "") +
     '<p class="fine">このブラウザに保存します。共有リンクにメモは入りません。機種変更やブラウザのデータ消去の前に書き出してください。</p>' +
+    (log.deferred().length ? '<p class="alert">前の画面から引き継げなかった記録があります。今の記録と別に書き出せます。件数を減らすと、次回の保存時に再度統合を試みます。</p>' +
+     log.deferred().map((r,i)=>button("rescue",i,(r.data?"退避した記録":"未解析の退避データ")+" "+(i+1)+" を書き出す","soft")).join("") : "") +
     [...issues].map((t) => '<p class="alert">' + t + "</p>").join("") +
     (issues.size
       ? button("export", "", "今の記録を書き出す", "soft") +
@@ -777,19 +749,19 @@ function noteView() {
     (store.notes.length
       ? button("revision", "pins", "付箋から出題", "soft")
       : "") +
-    '<h3>読書データを移す</h3><p class="fine">メモ・付箋・読書位置・復習の記録をJSONで保存します。読み込み時は今の記録に追加します。ファイルの共有にはご注意ください。</p>' +
+    '<h3>読書データを移す</h3><p class="fine">メモ・付箋・読書位置・復習の記録と検証ファイルをJSONで保存します。読み込み時は今の記録に追加します。ファイルの共有にはご注意ください。</p>' +
     button("export", "", "書き出す", "soft") +
     button("import", "", "読み込む", "soft") +
     '<input type="file" id="import-file" accept=".json,application/json" hidden>'
   );
 }
-function backup() {
+function backup(data=store,title="orukan") {
   const a = document.createElement("a");
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify(store, null, 2)], { type: "application/json" }),
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
   );
   a.href = url;
-  a.download = "orukan-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.download = title+"-" + new Date().toISOString().slice(0, 10) + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
@@ -802,7 +774,7 @@ async function restore(file) {
       "読書データの読み込み",
       "<p>付箋 " +
         data.notes.length +
-        " 枚と復習記録を追加します。重複した付箋は省きます。同じ問題は今の回答を残します。</p>" +
+        " 枚、検証ファイル " + data.records.length + " 件と復習記録を追加します。重複分は省き、同じ問題は今の回答を残します。</p>" +
         (data.p !== p
           ? '<p><label><input type="checkbox" id="import-position" checked> 保存していた P.' +
             data.p +
@@ -829,7 +801,7 @@ async function restore(file) {
           if (ok) notify("読書データを追加しました");
         });
       } catch {
-        notify("追加できません。付箋の件数を確認してください。");
+        notify("追加できません。付箋は1万枚、検証記録は2,000件までです。");
       }
     };
   } catch {
@@ -952,7 +924,8 @@ function editNote(existing, pt = {}, key = "") {
 function updatePlacement(on) {
   placing = on;
   updatePaper();
-  $("pin").innerHTML = icon(on ? "x" : "pin") + (on ? "中止" : "付箋");
+  $("pin").innerHTML = icon(on ? "x" : "pin") + '<span class="pin-name">' + (on ? "中止" : "付箋") + "</span>";
+  $("pin").setAttribute("aria-label",on ? "中止" : "付箋");
   if (on) {
     notify("印を付けたいコマを押してください。", 6000);
     if (isNarrow()) window.scrollTo(0, 0);
@@ -1066,6 +1039,13 @@ function quizView() {
       .join("")
   );
 }
+function refreshFiles() {
+  viewer?.refreshOffers();
+  if (!["page","notes","again"].includes(tab) || term || editing) return;
+  const top=panel.scrollTop;
+  draw();
+  panel.scrollTop=top;
+}
 function draw(focus = false) {
   drawTabs();
   syncHash();
@@ -1103,6 +1083,7 @@ function draw(focus = false) {
       restore(file);
     };
   if (focus) {
+    viewer.openPanel();
     panel.focus({ preventScroll: true });
     if (isNarrow()) $("companion").scrollIntoView({ block: "start" });
   }
@@ -1116,6 +1097,7 @@ function changeTab(v) {
   qIndex = dayIndex();
   query = "";
   libType = "terms";
+  sourceLang = "all";
   filter = -1;
   updatePaper();
   draw(true);
@@ -1123,7 +1105,7 @@ function changeTab(v) {
 function toc() {
   openDialog(
     "目次",
-    '<div class="chapters">' +
+    '<p style="margin:0 0 12px;font-size:0.9em">原作　kawauso　／　学習版 制作　<strong>Astra6.3</strong></p><div class="chapters">' +
       book.chapters
         .map((c) =>
           go(
@@ -1196,9 +1178,10 @@ function act(cmd, key) {
     case "back-page":
       if (returnPage) {
         ({ p, route, tab, term, lab } = returnPage);
-        const { panelTop, paperTop } = returnPage;
+        const { panelTop, paperTop, row } = returnPage;
         returnPage = null;
         visit();
+        viewer.restore(row);
         panel.scrollTop = panelTop;
         $("stage").scrollTop = paperTop;
         if (isNarrow()) window.scrollTo(0, 0);
@@ -1233,6 +1216,26 @@ function act(cmd, key) {
       tab = "lab";
       updatePaper();
       draw(true);
+      break;
+    case "all-refs":
+      tab = "library";
+      term = lab = query = "";
+      libType = "refs";
+      sourceLang = "all";
+      draw(true);
+      break;
+    case "file":
+      fileRoom.open(key);
+      break;
+    case "ref":
+      atlas.open(n);
+      break;
+    case "language":
+      if (Object.hasOwn(sourceLanguages,key)) {
+        sourceLang = key;
+        draw();
+        panel.querySelector('[data-act="language"][data-id="'+key+'"]')?.focus({preventScroll:true});
+      }
       break;
     case "lib":
       libType = key;
@@ -1270,6 +1273,11 @@ function act(cmd, key) {
     case "edit":
       editNote(store.notes.find((m) => m.id === key));
       break;
+    case "rescue": {
+      const pending=log.deferred()[n];
+      if(pending)backup(pending.data||{raw:pending.raw},"orukan-rescue-"+(n+1));
+      break;
+    }
     case "retry-save":
       save().then((ok) => {
         draw();
@@ -1345,12 +1353,42 @@ function wire() {
   $("close").onclick = () => modal.close();
   $("unzoom").onclick = () => $("magnify").close();
   preferences();
+  atlas = folio({getPage: () => p, onChange: syncHash, act});
+  fileRoom = casebook({book,get:()=>store,save,onChange:syncHash,act,refresh:refreshFiles,
+    backup:()=>backup(),drafts:log.drafts,failed:()=>issues.size>0||log.blocked()||log.unsaved()});
+  viewer = reader({
+    book, jump, narrow: isNarrow, notify, help: openDialog, mateHTML: areasFor,
+    offer(page,peer) {
+      const items = [page, peer].filter(Boolean).map(n => quickChoice(store, n)).filter(Boolean);
+      if (items.length === 2 && items[0].key === items[1].key) items.pop();
+      items.sort((a, b) => a.page - b.page);
+      [$("try-page"), $("try-peer")].forEach((b, i) => {
+        const q = items[i];
+        b.hidden = !q;
+        if (!q) return;
+        b.classList.toggle("paired", items.length === 2);
+        const number = items.length === 2 ? "<small>P." + q.page + "</small>" : "";
+        b.innerHTML = icon(q.key === "book" ? "file" : q.prior ? "repeat" : "pen") +
+          "<span>" + number + esc(q.action) + "</span>";
+        b.title = "P." + q.page + "　" + q.label;
+        b.setAttribute("aria-label", b.title);
+        b.onclick = () => {
+          if (p !== q.page) jump(q.page, true);
+          act("file", q.key);
+        };
+      });
+    },
+    get: () => ({ p, path: series(), placing }),
+    pick(n, cmd, id) {
+      jump(n, true);
+      if (cmd) act(cmd, id);
+      else viewer.openPanel();
+    },
+  });
   $("zoom").onclick = zoom;
   $("toc").onclick = toc;
   $("share").onclick = share;
   $("pin").onclick = () => (placing ? updatePlacement(false) : chooseNote());
-  $("prev").onclick = () => jump(adjacent(-1), true);
-  $("next").onclick = () => jump(adjacent(1), true);
   $("slider").oninput = (e) => jump(+e.target.value);
   $("num").onchange = (e) => {
     if (validPage(+e.target.value)) jump(+e.target.value);
@@ -1392,26 +1430,14 @@ function wire() {
       e.metaKey
     )
       return;
-    if (e.key === "Escape" && placing) updatePlacement(false);
-    const d = ["ArrowLeft", "PageDown"].includes(e.key)
-      ? 1
-      : ["ArrowRight", "PageUp"].includes(e.key)
-        ? -1
-        : 0;
-    if (d) {
-      if (e.key.startsWith("Page") && !isNarrow()) {
-        const stage = $("stage");
-        if (e.key === "PageDown" ? stage.scrollTop + stage.clientHeight < stage.scrollHeight - 2 : stage.scrollTop > 2) {
-          e.preventDefault();
-          stage.scrollBy(0, (e.key === "PageDown" ? 1 : -1) * stage.clientHeight * 0.83);
-          return;
-        }
-      }
-      e.preventDefault();
-      jump(adjacent(d), true);
-    }
+    if (e.key === "Escape" && placing) { updatePlacement(false); return; }
+    viewer.key(e);
   });
-  art.onerror = () => ($("image-error").hidden = false);
+  art.onerror = () => {
+    const src = book.pages[p-1].src;
+    if (art.getAttribute("src") !== src) art.src = src;
+    else $("image-error").hidden = false;
+  };
   $("retry").onclick = () => {
     $("image-error").hidden = true;
     art.src = book.pages[p - 1].src;
@@ -1420,7 +1446,6 @@ function wire() {
     if ($("zoom-img").getAttribute("src") !== art.getAttribute("src"))
       $("zoom-img").src = art.src;
   };
-  new ResizeObserver(fit).observe($("stage"));
   window.addEventListener("hashchange", fromHash);
 }
 async function init() {
@@ -1432,7 +1457,7 @@ async function init() {
       if (!book) return;
       updatePaper();
       drawTabs();
-      if (!editing && tab === "notes") draw();
+      refreshFiles();
     },
   });
   const resp = await fetch("data/book.json?v=v19-study-links1");

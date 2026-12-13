@@ -1,5 +1,6 @@
-import { pages } from "./pages.mjs";
-import { topics, byKey } from "./topics.mjs";
+import { validateRecords, combineRecords } from "./records.mjs";
+import { pages } from "./pages.mjs?v=5";
+import { topics, byKey } from "./topics.mjs?v=5";
 import { extra } from "./revisit.mjs";
 
 export const quizzes = [
@@ -73,6 +74,7 @@ export const blank = () => ({
   v: 1,
   p: 1,
   notes: [],
+  records: [],
   answers: {},
   seen: [],
   hints: true,
@@ -98,6 +100,7 @@ export function decode(s) {
     v: 1,
     p: obj.p,
     notes,
+    records: validateRecords(obj.records),
     answers,
     seen: [...new Set(obj.seen)],
     hints: obj.hints !== false,
@@ -107,6 +110,7 @@ export function merge(a, b) {
   const out = decode(JSON.stringify(a));
   out.seen = [...new Set([...a.seen, ...b.seen])];
   out.answers = { ...b.answers, ...a.answers };
+  out.records = combineRecords([],validateRecords(b.records),out.records,uid);
   for (const n of validateNotes(b.notes)) {
     const conflict = out.notes.find((m) => m.id === n.id);
     if (!conflict) out.notes.push(n);

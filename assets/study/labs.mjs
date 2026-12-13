@@ -6,7 +6,7 @@ import {
   randomNormals,
   outcomes,
   mixedRisk,
-} from "./model.mjs";
+} from "./model.mjs?v=5";
 
 export const labs = [
   [

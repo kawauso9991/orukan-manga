@@ -1,4 +1,13 @@
 const paths = {
+  expand: "M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6",
+  shrink: "M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6",
+  side: "M3 4h18v16H3zM14 4v16",
+  up: "M5 15l7-7 7 7",
+  down: "M5 9l7 7 7-7",
+  translate: "M2 5h12M8 2v3m4 0C11 11 7 15 3 17m2-9c1 3 4 6 7 7m0 6 5-13 5 13m-8-4h6",
+  file: "M5 2h9l5 5v15H5zM14 2v5h5M8 12h8m-8 4h6",
+  pen: "M4 17 17 4l3 3L7 20l-4 1zM14 7l3 3",
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   left: "M15 5l-7 7 7 7",
   right: "M9 5l7 7-7 7",
   menu: "M4 6h16M4 12h12M4 18h16",

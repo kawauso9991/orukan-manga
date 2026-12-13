@@ -1,0 +1,28 @@
+学習編のオプション機能で使うソフトウェアとデータ
+
+Bergamot
+@browsermt/bergamot-translator 0.4.9, Mozilla Public License 2.0 (MPL-2.0.txt).
+Upstream source https://github.com/browsermt/bergamot-translator
+Published source https://registry.npmjs.org/@browsermt/bergamot-translator/-/bergamot-translator-0.4.9.tgz
+Modified source is included in bergamot.js. The original worker and its JS glue
+are combined into one local script. The worker accepts an integrity-checked
+WASM buffer, permits only the three calls needed by the reader and disables
+fetch / XMLHttpRequest. The WASM file is loaded separately on request.
+
+Mozilla Firefox translations, English to Japanese v2.3
+https://github.com/mozilla/firefox-translations-models
+https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records
+https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json
+Model data is fetched directly from Mozilla's public Cloud Storage bucket. The five static URLs, sizes and
+SHA-256 hashes (including the Bergamot WASM) are in ../engine-assets.mjs.
+
+PDF.js
+Copyright 2024 Mozilla Foundation. pdfjs-dist 6.5.438. Apache License 2.0
+(Apache-2.0.txt). https://github.com/mozilla/pdf.js
+https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz
+pdf-text.js combines the bundled parser and its handler in one dedicated worker.
+Auto-start on the outer port and network access are disabled. Only plain text
+from a user-selected page is returned. No PDF viewing or scripting is enabled.
+
+翻訳用のファイルは、翻訳ボタンを押したときだけ取得します。英文やPDFは端末の中で処理します。
+原文と機械翻訳の結果が違う場合は、原文をご確認ください。
