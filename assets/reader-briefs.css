@@ -1,0 +1,151 @@
+/* Public reader: keep the source rail small until the reader selects a title. */
+#reader-shell #reference-title {font-size:.92rem;color:#d2dce5}
+#reader-shell #reference-content h3 {font-size:.85rem;color:#becfd9}
+#mobile-references {
+  order:1; flex:none; white-space:nowrap; min-height:44px; min-width:48px;
+  padding:4px 8px; border-radius:7px; font-size:.85rem;
+  color:#b4f5e7; background:#123931; border:1px solid #36766d
+}
+#mobile-menu {order:2}
+#reference-filter {padding:7px 12px 8px; background:#151a20; border-bottom:1px solid #39444d; flex:none}
+#reference-filter input {
+  width:100%; min-width:0; height:44px; padding:6px 10px; border-radius:7px;
+  border:1px solid #546673; background:#232e37; color:#f3f6f8; font-size:1rem; line-height:1.45
+}
+#reference-filter input::placeholder {color:#bcc9d4; opacity:1}
+#reference-filter span:not(:empty) {display:block; padding-top:6px; color:#c2dbe5; font-size:.83rem}
+#brief-retry {width:100%; min-height:44px; padding:6px 4px; font-size:.9rem; color:#a7eddd; background:#163932; border:1px solid #468579}
+#reference-content {container-type:inline-size}
+#reference-content .with-brief {position:relative; padding:11px 0 9px; line-height:1.55}
+#reference-content .with-brief button {
+  display:block; width:100%; margin:0; padding:0; border:0; border-radius:4px;
+  background:none; color:#f4f4ef; text-align:left; font-size:1rem; font-weight:650;
+  line-height:1.55; overflow-wrap:anywhere
+}
+#reference-content .with-brief small {
+  display:block; margin-bottom:4px; font-size:.8rem; font-weight:500; color:#b4c2cd
+}
+.brief-book {width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round}
+.brief-label, #reader-shell #reference-content .reference-original {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px;
+  padding:4px; font-size:.89rem; line-height:1.45; font-weight:650; border-radius:7px; text-decoration:none
+}
+.brief-label {margin:6px 58px 0 0; color:#a7eddd; background:#163932}
+#reference-content .with-brief button:hover .brief-label {background:#1d534a}
+#reader-shell #reference-content .reference-original {
+  position:absolute; bottom:9px; right:0; width:54px; color:#c2d0dd;
+  padding-inline:1px; white-space:nowrap; font-size:.86rem
+}
+#reader-shell #reference-content .reference-original:hover {background:#283c48; text-decoration:underline}
+#reference-content .last-brief {background:#19312f; box-shadow:-5px 0 #65c8b6,5px 0 #19312f}
+#reference-content .last-brief button:focus-visible {outline-offset:2px}
+@container (max-width:175px) {
+  .brief-label .brief-book {display:none}
+  #reference-content .with-brief .brief-label {font-size:.79rem; padding-inline:0}
+}
+@media(min-width:768px) {
+  #reader-shell.desktop-windowed>.reading-body>.reference-panel {max-height:calc(100dvh - 78px)}
+  #reader-shell.desktop-windowed .reference-content h4 {display:block; margin:8px 0; font-size:.79rem; color:#aec5cd}
+  #reference-filter input {font-size:.93rem}
+  .desktop-windowed.desktop-responsive-compact #reference-filter {
+    display:none; position:fixed; inset:0 28px auto auto; width:234px; z-index:3
+  }
+  .desktop-windowed.desktop-responsive-compact.desktop-sources-open #reference-filter:not([hidden]) {display:block}
+  .desktop-windowed.desktop-responsive-compact #reference-content {bottom:78px}
+  .desktop-windowed.desktop-responsive-compact #reference-filter:not([hidden]) + #reference-content {top:60px}
+  .desktop-windowed.desktop-responsive-compact #reference-filter:has(span:not(:empty)) + #reference-content {top:90px}
+}
+
+/* The modal lives inside the source panel so it stays in the fullscreen subtree. */
+html:has(#reference-brief[open]) {overflow:hidden}
+#reference-brief {
+  --green:#08665c; --border:#dcdcd2; --ink:#172f3d; --dim:#526675;
+  position:fixed; inset:0 0 0 auto; width:clamp(360px,34vw,470px); max-width:100%;
+  height:100dvh; max-height:100dvh; margin:0; padding:0; border:0; border-radius:0;
+  background:#fffdf7; color:var(--ink); color-scheme:light; overflow:hidden;
+  box-shadow:-10px 0 44px #10172126; overscroll-behavior:contain; line-height:1.7;
+  font-family:system-ui,"Yu Gothic UI",Meiryo,sans-serif
+}
+#reference-brief[open] {display:flex; flex-direction:column}
+#reference-brief::backdrop {background:rgb(11 22 34 / .24)}
+#reader-shell.brief-paired :is(.desktop-controls,.reference-heading,.desktop-source-tab,#reference-filter,#reference-content,.navigation-rail,#reader-toolbar,#fullscreen-affordance) {visibility:hidden}
+#reader-shell.brief-paired #reference-panel {background:transparent; border:0; box-shadow:none}
+#reader-shell.brief-paired #reading-stage {
+  transform-origin:left center;
+  transform:translateX(var(--brief-left)) scale(var(--brief-scale))
+}
+.brief-paired #reference-brief::backdrop {background:rgb(12 25 33 / .04)}
+#reference-brief :is(button,a,.brief-scroll):focus-visible {outline:3px solid #ad631b; outline-offset:2px}
+#reference-brief .brief-scroll:focus-visible {outline-offset:-4px}
+.brief-bar,.brief-actions {
+  display:flex; flex:none; align-items:center; justify-content:space-between;
+  gap:8px; background:#f6f5ec; color:var(--green)
+}
+.brief-bar {border-bottom:1px solid var(--border); padding:14px 23px; min-height:68px}
+.brief-bar strong {display:flex; gap:7px; align-items:center; font-size:.94rem}
+#brief-page {font-size:.87rem; color:var(--dim); font-variant-numeric:tabular-nums}
+#brief-list,#brief-origin,#brief-return {
+  display:inline-flex; justify-content:center; align-items:center; text-align:center;
+  min-height:44px; padding:6px 11px; font-size:.93rem; line-height:1.4;
+  color:var(--green); background:#fffdf7; font-weight:650; border-radius:8px;
+  border:1px solid #b5c5bc; text-decoration:none
+}
+#brief-list:hover,#brief-origin:hover {background:#e6f0e8}
+.brief-scroll {
+  min-height:0; flex:1 1 auto; overflow:auto; overscroll-behavior:contain;
+  padding:32px 32px 22px; font-size:1rem; overflow-wrap:anywhere; line-break:strict
+}
+.brief-by {font-weight:700; color:var(--green); font-size:.92rem; letter-spacing:.04em}
+.brief-by small {font-size:.83rem; font-weight:500; color:var(--dim)}
+#brief-heading {
+  margin:12px 0 22px; padding:0; outline:none; font-size:1.57rem;
+  font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;
+  font-weight:750; line-height:1.54; text-wrap:pretty; letter-spacing:.015em
+}
+#brief-answer,#brief-limit {margin:0; font-size:1.03rem; line-height:1.96; letter-spacing:.01em}
+.brief-caution {margin:24px 0 25px; padding:13px 18px 15px; border-left:3px solid #c8873a; background:#faf2e1}
+.brief-caution strong {display:block; font-size:.89rem; color:#834a13; letter-spacing:.05em; margin-bottom:4px}
+#brief-limit {font-size:.96rem; line-height:1.85}
+.brief-credit {font-size:.87rem; color:var(--dim); line-height:1.65}
+#brief-citation {display:block}
+#brief-study {display:inline-flex; align-items:center; min-height:44px; font-weight:650; color:var(--green)}
+.brief-actions {border-top:1px solid var(--border); padding:12px 22px max(14px,env(safe-area-inset-bottom))}
+#brief-return,#brief-origin {min-height:48px; font-size:1rem; padding:7px 9px}
+#brief-return {flex:1; background:var(--green); color:white; border-color:var(--green)}
+#brief-return:hover {background:#054b44}
+@media(max-width:767px) {
+  #reference-brief {
+    inset:auto 0 0 0; width:100%; max-width:none; height:auto; max-height:85dvh;
+    margin:auto 0 0; border-radius:20px 20px 0 0; box-shadow:0 -6px 32px #0b1e3440
+  }
+  #reference-brief::backdrop {background:rgb(10 18 31 / .38)}
+  .brief-bar {min-height:58px; padding:7px 14px}
+  #brief-list {font-size:.9rem; padding:5px 8px}
+  .brief-scroll {padding:20px 22px 12px}
+  #brief-heading {font-size:1.37rem; margin:8px 0 15px}
+  #brief-answer {font-size:1rem; line-height:1.81}
+  .brief-caution {margin:18px 0; padding:11px 15px}
+  #brief-limit {font-size:.94rem}
+  .brief-actions {padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+  #brief-origin,#brief-return {font-size:.96rem}
+}
+@media(max-width:369px) {
+  #mobile-navigation {gap:3px; padding-inline:2px}
+  #mobile-references {min-width:44px; padding:4px 5px; font-size:.78rem}
+  .brief-bar .brief-book {display:none}
+  .brief-actions {padding-inline:10px}
+  #brief-origin,#brief-return {font-size:.9rem; padding-inline:6px}
+}
+@media(max-height:535px) {
+  #reference-brief {max-height:100dvh}
+  .brief-bar {min-height:48px; padding-block:4px}
+  .brief-actions {padding-block:5px max(5px,env(safe-area-inset-bottom))}
+  .brief-scroll {padding-block:14px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #reference-brief[open] {animation:brief-in .18s ease-out}
+  @keyframes brief-in {from {opacity:.55; transform:translateX(24px)}}
+  @media(max-width:767px) {
+    @keyframes brief-in {from {opacity:.65; transform:translateY(20px)}}
+  }
+}

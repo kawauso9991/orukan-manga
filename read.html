@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="assets/desktop-controls.css?v=fs-door-1">
   <link rel="stylesheet" href="assets/desktop-reader.css?v=pc-normal-2">
   <link rel="stylesheet" href="assets/reader-door.css?v=fs-door-2">
-  <script type="module" src="assets/reader.mjs?v=study-entry-1"></script>
+  <link rel="stylesheet" href="assets/reader-briefs.css?v=1">
+  <script type="module" src="assets/reader.mjs?v=briefs-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#reader">本文へ進む</a>
@@ -72,6 +73,7 @@
   </div>
 
   <nav id="mobile-navigation" class="mobile-navigation" aria-label="ページ操作" hidden>
+    <button id="mobile-references" type="button" aria-controls="reference-panel" aria-expanded="false" hidden>出典</button>
     <details id="mobile-menu" class="mobile-menu">
       <summary id="mobile-menu-toggle">メニュー</summary>
       <div id="mobile-menu-actions" class="mobile-menu-actions"><button id="mobile-menu-close" type="button">閉じる</button></div>
@@ -85,7 +87,32 @@
     </div>
     <aside id="reference-panel" class="reference-panel" aria-labelledby="reference-title" tabindex="-1" hidden>
       <div class="reference-heading"><h2 id="reference-title">出典・参照</h2><button id="close-references" type="button" aria-label="出典・参照を閉じる">閉じる ×</button></div>
+      <div id="reference-filter" hidden>
+        <input type="search" aria-label="文献名・著者で絞り込む" placeholder="文献名・著者で絞り込む" aria-controls="reference-content" autocomplete="off">
+        <button type="button" id="brief-retry" hidden>要約を再読み込み</button>
+        <span role="status" aria-live="polite"></span>
+      </div>
       <div id="reference-content" class="reference-content"></div>
+      <dialog id="reference-brief" aria-labelledby="brief-heading">
+        <header class="brief-bar">
+          <button type="button" id="brief-list">← 出典一覧へ</button>
+          <strong><svg class="brief-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>日本語要約 <span id="brief-page"></span></strong>
+        </header>
+        <article class="brief-scroll" tabindex="0" aria-labelledby="brief-heading">
+          <div class="brief-by"><span id="brief-author"></span>　<small id="brief-kind"></small></div>
+          <h2 id="brief-heading" tabindex="-1" autofocus></h2>
+          <p id="brief-answer"></p>
+          <aside class="brief-caution"><strong>読むときの注意点</strong><p id="brief-limit"></p></aside>
+          <div class="brief-credit">
+            <span id="brief-citation"></span>
+            <a id="brief-study" href="learn.html">学習版で詳しく読む →</a>
+          </div>
+        </article>
+        <footer class="brief-actions">
+          <button type="button" id="brief-return">← 漫画に戻る</button>
+          <a id="brief-origin" target="_blank" rel="noopener noreferrer">原文を開く ↗</a>
+        </footer>
+      </dialog>
     </aside>
   </div>
 
@@ -93,7 +120,7 @@
   <dialog id="contents-dialog" class="contents-dialog" aria-labelledby="contents-title">
     <div class="dialog-heading"><div><p class="eyebrow">全107ページ</p><h2 id="contents-title">目次</h2></div><button type="button" id="close-contents" aria-label="目次を閉じる">閉じる ×</button></div>
     <div class="chapter-select"><label for="chapter-select">章を選ぶ</label><select id="chapter-select"><option value="">章・資料を選択…</option></select></div>
-    <a class="study-jump" id="study-toc" href="learn.html">このページを学習版で開く（付箋・資料・音声）</a>
+    <a class="study-jump" id="study-toc" href="learn.html">このページを学習版で開く（付箋・資料・実験）</a>
     <nav aria-label="すべての章と資料"><ol id="contents-list"></ol></nav>
   </dialog>
 

@@ -24,3 +24,22 @@ export function referenceName(link,pageLabel) {
   if(link.reading||link.marker||link.guide)return link.label;
   return link.type==='internal'?`${pageLabel(link.target)}へ`:`出典を開く：${new URL(link.url).hostname}`;
 }
+
+// A host (or an author) can have several papers. Only an exact match can
+// replace a plain external link with a Japanese summary and its original.
+export function indexBriefs(library,briefs) {
+  const byURL=new Map();
+  for(const item of library) {
+    if(!item?.url || !item.title)continue;
+    const note=briefs[item.id];
+    const [author,subject]=item.title.split('｜');
+    if(!author||!subject||!note?.question||!note.answer||!note.limit)continue;
+    byURL.set(item.url,{...item,author,subject,...note});
+  }
+  return byURL;
+}
+
+export function matchesReference(title,query) {
+  const normalized=title.normalize('NFKC').toLowerCase();
+  return query.normalize('NFKC').trim().toLowerCase().split(/\s+/).every(part=>normalized.includes(part));
+}

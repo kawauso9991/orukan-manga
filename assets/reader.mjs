@@ -3,10 +3,10 @@ import { createNavigation } from './navigation.mjs';
 import { createScrollThrottle } from './scroll.mjs';
 import { installPageControl } from './controls.mjs';
 import { createLayoutRestorer, observeLayoutChanges } from './layout.mjs';
-import { createPresentationUI } from './presentation-ui.mjs?v=smooth-turn-1';
+import { createPresentationUI } from './presentation-ui.mjs?v=briefs-1';
 import { renderDownloadLinks, lightDownloadURL, visiblePages, chapterLabel } from './presentation.mjs?v=quality-2';
 import { pageAlignment, verifiedCover } from './alignment.mjs';
-import { validateReadings, referenceName } from './references.mjs';
+import { validateReadings, referenceName } from './references.mjs?v=briefs-1';
 import {createReaderDoor} from './reader-door.mjs?v=2';
 import {createPrefetcher,areCurrentImagesReady} from './prefetch.mjs?v=5';
 import {createImagePreloader} from './prefetch-image.mjs?v=3';
@@ -423,6 +423,7 @@ function installEvents() {
     scrollWork.schedule();
   }, { passive: true });
   window.addEventListener('popstate', event => {
+    presentation.dismissBrief();
     scrollWork.cancel();
     pageControl.clearDraft();
     if (zoomDialog.open) { skipZoomRestore = true; zoomDialog.close(); }
@@ -431,6 +432,7 @@ function installEvents() {
   });
   // Also handles a manually edited address fragment; popstate may already have restored it.
   window.addEventListener('hashchange', () => {
+    presentation.dismissBrief();
     const page = parsePageHash(location.hash, book.totalPages);
     pageControl.clearDraft();
     if (page === null || page !== currentPage) navigation.restore(location.hash, null);

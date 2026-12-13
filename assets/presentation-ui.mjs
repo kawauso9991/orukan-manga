@@ -1,6 +1,7 @@
-import { referenceSections, referenceCount as countReferences } from './references.mjs';
+import { referenceSections, referenceCount as countReferences } from './references.mjs?v=briefs-1';
+import {createReaderBriefs} from './reader-briefs.mjs?v=1';
 import {createDesktopControls} from './desktop-controls.mjs';
-import {createDesktopReferences,compactDesktopReference} from './desktop-reference-ui.mjs';
+import {createDesktopReferences,compactDesktopReference} from './desktop-reference-ui.mjs?v=briefs-1';
 import {resolveNormalReaderLayout,createReaderSwipeController} from './reader-responsive.mjs?v=pc-normal-3';
 import {wideReaderGeometry} from './reader-wide.mjs';
 import { visiblePages, stepPage, effectiveMode, readPreferences, writePreferences, createWheelIntent, canTurnWheel, keyDirection, presentationGeometry, referenceGroups, createFullscreenController } from './presentation.mjs?v=quality-2';
@@ -24,6 +25,19 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
   const normalSources=()=>normalDesktop()&&panel.parentElement===$('reading-body');
   const desktopControls=createDesktopControls({shell,navigationHome:$('toolbar-navigation-home'),progressTrack:$('reading-progress')?.parentElement,displayControls:$('presentation-controls'),book,getPage,onLayout:()=>{resize();reflow();}});
   const desktopReferences=createDesktopReferences({shell,panel,getCount:()=>referenceCount});
+  const mobileReferences=$('mobile-references');
+  const briefs=createReaderBriefs({shell,panel,stage,
+    showList(){
+      if(normalSources())desktopReferences.show();
+      else setPanel(true,mobileReferences);
+    },
+    returnToComic(){
+      if(normalSources())desktopReferences.close();
+      else setPanel(false);
+      $('mobile-menu').open=false;
+      ($('zoom-dialog').open?$('zoom-viewport'):stage).focus({preventScroll:true});
+    }
+  });
   let normalPanelState=null;
   function syncDesktopMode() {
     const normal=normalDesktop();
@@ -40,6 +54,10 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
   }
   function syncReferenceButton() {
     const button=$('open-references');
+    if(mobileReferences){
+      mobileReferences.hidden=!phoneMode()||referenceCount===0||fullscreenActive;
+      mobileReferences.setAttribute('aria-expanded',String(!panel.hidden));
+    }
     if(fullscreenActive){button.hidden=false;button.disabled=referenceCount===0;}
     else if(normalSources()){button.hidden=true;button.disabled=referenceCount===0;}
     else if(!fullscreenActive&&phoneMode()){button.hidden=referenceCount===0;button.disabled=referenceCount===0;}
@@ -121,6 +139,7 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
     desktopReferences.sync({normal:normalSources(),compact:responsive.compact});
   }
   function layoutPanel({opening=false}={}) {
+    if(briefs?.open)panel.hidden=false;
     shell.classList.toggle('references-open',!panel.hidden && docked());
     const modal=panelModal(), focused=relocatedFocus??document.activeElement;
     panel.setAttribute('role',modal?'dialog':'region');
@@ -146,6 +165,7 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
     relocatedFocus=null;
     modalActive=modal;
     toolbar.inert=modal||(fullscreenActive&&!chromeVisible);
+    briefs?.resize();
   }
   function resize({opening=false}={}) {
     if(paginated() && displayed && !pendingAnchor) pendingAnchor=lastAnchor??panAnchor();
@@ -232,28 +252,43 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
     const compact=normalSources();
     const key=`${compact?'desktop':'original'}:${numbers.join(',')}`; if(referenceKey===key) return;
     referenceKey=key;
+    const title=$('reference-title');
+    if(title)title.textContent=count?`出典・参照（${count}件）`:'出典・参照';
+    if(mobileReferences){
+      const external=groups.some(group=>group.readings.length||group.links.some(link=>link.type==='external'));
+      const name=external?'出典':'参照';
+      mobileReferences.textContent=name+' '+count;
+      mobileReferences.setAttribute('aria-label',`このページの${external?'出典・参照':'参照'}（${count}件）を開く`);
+    }
     const content=$('reference-content'), focused=document.activeElement;
     const focusWasLink=content.contains(focused);
-    const fragment=document.createDocumentFragment();
+    const fragment=document.createDocumentFragment(),items=[];
+    function makeRow(link) {
+      const row=document.createElement('li'),anchor=makeLink(link);
+      row.append(compact?compactDesktopReference(anchor,link):anchor);
+      items.push({row,anchor,link});
+      return row;
+    }
     for(const group of groups) {
       if(compact&&!group.links.length&&!group.readings.length)continue;
       const section=document.createElement('section'), heading=document.createElement('h3'), list=document.createElement('ol');
       const item=book.pages[group.page-1];
       heading.textContent=`${group.page}ページ${item.label===String(group.page)?'':`（補遺 ${item.label}）`} · ${group.links.length+group.readings.length}件`;
       section.append(heading);
-      if(compact)heading.textContent=`${group.page}ページ`;
+      if(groups.length===1)heading.textContent=heading.textContent.split(' · ')[0];
       if(!group.links.length&&!group.readings.length) {const empty=document.createElement('p');empty.textContent='このページには出典・参照リンクはありません。';section.append(empty);}
       if(group.links.length&&group.readings.length){const label=document.createElement('h4');label.textContent='本書の出典・参照';section.append(label);}
-      for(const link of group.links){const row=document.createElement('li'),anchor=makeLink(link);row.append(compact?compactDesktopReference(anchor,link):anchor);list.append(row);}
+      for(const link of group.links)list.append(makeRow(link));
       if(group.links.length)section.append(list);
       if(group.readings.length){
         const label=document.createElement('h4'),readings=document.createElement('ol');label.textContent='理解を助ける参考・小話';
-        for(const link of group.readings){const row=document.createElement('li'),anchor=makeLink(link);row.append(compact?compactDesktopReference(anchor,link):anchor);readings.append(row);}
+        for(const link of group.readings)readings.append(makeRow(link));
         section.append(label,readings);
       }
       fragment.append(section);
     }
     content.replaceChildren(fragment);
+    briefs?.render(items);
     // Updating a spread must never unexpectedly focus the panel.
     if(focusWasLink) (compact?panel:$('close-references')).focus({preventScroll:true});
   }
@@ -294,6 +329,10 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
   $('size-in').addEventListener('click',()=>changePreference({scale:Math.min(3,Math.round((view().scale+.25)*100)/100)}));
   $('size-slider').addEventListener('input',event=>changePreference({scale:Number(event.target.value)/100}));
   $('open-references').addEventListener('click',event=>setPanel(panel.hidden,event.currentTarget));
+  mobileReferences?.addEventListener('click',event=>{
+    $('mobile-menu').open=false;
+    setPanel(true,event.currentTarget);
+  });
   $('close-references').addEventListener('click',()=>setPanel(false));
   function setChrome(visible) {
     const editing=Boolean(document.activeElement?.matches?.('input,select,textarea,[contenteditable]:not([contenteditable="false"])'));
@@ -350,7 +389,8 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
       event.preventDefault();fullscreen.toggle();return;
     }
     if(event.key==='Tab'&&panelModal()) {
-      const focusable=[...panel.querySelectorAll('button,a[href]')]; const first=focusable[0],last=focusable.at(-1);
+      const focusable=[...panel.querySelectorAll('button,a[href],input')].filter(el=>!el.closest('[hidden],dialog:not([open])')&&!el.hidden&&!el.disabled);
+      const first=focusable[0],last=focusable.at(-1);
       if(!panel.contains(document.activeElement)){event.preventDefault();(event.shiftKey?last:first).focus();}
       else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
@@ -472,6 +512,7 @@ export function createPresentationUI({book,figures,images,getPage,getStorage,go,
       window.scrollTo({top:window.scrollY+shell.getBoundingClientRect().top,behavior:'instant'});
       return true;
     },
+    dismissBrief(){briefs?.dismiss();},
     zoomReferences(page){zoomPage=page;referenceKey='';references();},
     openZoomPanel(parent){parent.append(panel);if(!panel.hidden)setPanel(false,undefined,{intentional:false});resize();reflow();},
     closeZoomPanel(){setPanel(false,undefined,{intentional:false});$('reading-body').append(panel);zoomPage=null;referenceKey='';resize();reflow();references();}

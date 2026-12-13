@@ -28,6 +28,11 @@ export function createDesktopReferences({shell,panel,getCount}) {
   }
   tab.addEventListener('click',()=>{if(normal&&getCount()){open=!open;sync({normal,compact});}});
   document.addEventListener('pointerdown',event=>{if(normal&&open&&!panel.contains(event.target))close();});
-  document.addEventListener('keydown',event=>{if(normal&&open&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();close(true);}},true);
-  return {sync};
+  document.addEventListener('keydown',event=>{
+    if(normal&&open&&event.key==='Escape'&&!event.target.closest('dialog[open],input[type="search"]')) {
+      event.preventDefault();event.stopImmediatePropagation();close(true);
+    }
+  },true);
+  function show(){if(normal&&compact&&getCount()){open=true;sync({normal,compact});}}
+  return {sync,show,close};
 }
