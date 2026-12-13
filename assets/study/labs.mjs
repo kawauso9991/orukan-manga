@@ -1,3 +1,4 @@
+import {sideLabs,mountScene} from "./experiments.mjs";
 import {
   dailyPath,
   order,
@@ -63,7 +64,8 @@ export const labs = [
     "年末には見えない谷",
     "年初は100、年末は90。途中の安値を変えると、戻るまでに必要な上昇率は？",
   ],
-];
+  ...sideLabs,
+].sort((a,b)=>a[1]-b[1]);
 // Feature each experiment once. It also remains available through the index and its topic.
 export const forPage = (p) => labs.filter(([, page]) => p === page);
 const fmt = (x, n = 1) =>
@@ -191,6 +193,7 @@ const notes = {
 };
 
 export function runLab(el, key) {
+  if (sideLabs.some(([id])=>id===key)) return mountScene(el,key);
   const [, p, name, intro] = labs.find((l) => l[0] === key);
   const sliders = controls[key] || [];
   let probability = .52, round = 0,

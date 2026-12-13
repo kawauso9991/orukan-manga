@@ -135,7 +135,8 @@ export const validPage = (n) =>
 export const validKey = (k) => typeof k === "string" && Object.hasOwn(byKey, k);
 const localDay = (d) =>
   Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-export const dayIndex = (d = new Date()) => localDay(d) % quizzes.length;
+export const reviewQuestions = quizzes.filter(q=>!q.comic);
+export const dayIndex = (d = new Date()) => localDay(d) % reviewQuestions.length;
 // Stay within scenes the reader actually opened. No spoilers from unseen pages.
 export function revisitPage(history, d = new Date()) {
   const candidates = [
@@ -240,7 +241,7 @@ export function uid() {
   ).join("-");
 }
 export function progress(answers, key) {
-  const qs = quizzes.filter((q) => q.key === key),
+  const qs = reviewQuestions.filter((q) => q.key === key),
     tried = qs.filter((q) => Object.hasOwn(answers, q.id));
   if (!tried.length) return "未回答";
   return tried.every((q) => answers[q.id] === q.correct)
