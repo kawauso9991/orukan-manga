@@ -1,3 +1,4 @@
+import {mountTails} from './balloon-joins.mjs?v=1';
 import { assetURL, externalURL, parsePageHash, chooseStart, readProgress, writeProgress } from './state.mjs?v=release-3';
 import { createNavigation } from './navigation.mjs';
 import { createScrollThrottle } from './scroll.mjs';
@@ -166,6 +167,7 @@ function renderPages() {
       prefetch.wake();
     });
     art.append(image);
+    mountTails(image,page.number);
     const links = pageLinks.get(page.number) ?? [];
     if (links.length) {
       const hotspots = element('div', 'source-links');
@@ -371,6 +373,7 @@ function openZoom(page, opener) {
   zoomDialog.showModal();
   zoomLayout();
   zoomImage.dataset.quality=presentation.quality;
+  mountTails(zoomImage,page);
   zoomImage.src = zoomURL(item);
   $('close-zoom').focus({ preventScroll: true });
 }

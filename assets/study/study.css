@@ -905,12 +905,22 @@ body:has(dialog[open]) {
   width: 100%;
   height: 100%;
 }
-#zoom-img {
-  display: block;
+#paper #page[data-n="1"] ~ #areas .hot span { top: -14px; left: -6px; }
+#slice.square-cover #paper { margin-inline: auto; }
+#slice.square-cover #page {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: calc(100% * 3508 / 2481);
+  max-width: none;
+  transform: translateX(-50%);
+}
+#zoom-page {
+  position: relative;
   margin: auto;
   width: max(100%, 950px);
   max-width: 2100px;
 }
+#zoom-img { display: block; width: 100%; }
 /* Text size is independent of the comic's scale. */
 #shell {
   --reading: 19px;

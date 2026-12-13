@@ -12,8 +12,8 @@
 <meta property="og:image" content="https://kawauso9991.github.io/orukan-manga/assets/orukan-ogp.png">
 <meta property="og:url" content="https://kawauso9991.github.io/orukan-manga/assets/motion-comic/">
 <link rel="icon" href="crown.svg" type="image/svg+xml">
-<link rel="stylesheet" href="paper.css?v=f625c99dd729">
-<script defer src="lines.js?v=7f1c74cb9191"></script><script defer src="paper.js?v=648da46cc13a"></script>
+<link rel="stylesheet" href="paper.css?v=4b0f0ffd3d92">
+<script defer src="lines.js?v=abf723c06101"></script><script defer src="paper.js?v=2904764b1804"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -113,10 +113,10 @@
    <details><summary>読み方<span>・クレジット</span></summary>
     <p class="filmIntro"><a href="start.html">57秒の短編とムービーの入口</a></p>
     <p class="byline">原作　kawauso『オルカンに勝てん！』<br>動く漫画 制作　<strong>Astra6.3</strong></p>
-    <p>吹き出しを押すとムービーが始まります。ひと言に続くしぐさや物音まで流れると紙面に戻り、次の吹き出しが金色に光ります。その吹き出しか「次のセリフ」を押すと、続きが始まります。</p>
-    <p>「自動で読む」の横にある調整ボタンで、手動と自動の読み方を別々に選べます。「ムービーのまま」なら、映像を押すたびにひと言ずつ進みます。紙面の絵を押すと、コマごとに声や音を聞けます。</p>
+    <p>吹き出しを押すとムービーが始まります。セリフのあとの動きや効果音が終わると紙面に戻り、次の吹き出しが金色に光ります。光った吹き出しか「次のセリフ」を押すと、続きが再生されます。</p>
+    <p>「自動で読む」の横にある調整ボタンで、手動と自動の読み方をそれぞれ設定できます。「ムービーのまま」なら、映像を押すたびにひと言ずつ進みます。紙面の絵を押すと、そのコマの声や音が流れます。</p>
     <p id="narratorHelp" hidden>「語り」で男性か女性を選ぶと、巻末の案内やあとがきまで同じ声で読みます。途中で切り替えると、いま読んでいる一文の頭から新しい声で読み直します。登場人物の声はそのままです。</p>
-    <p>「自動で読む」で今の位置からあとがきまで進みます。ムービーでは「手動へ」「自動へ」で途中でも切り替えられます。「紙面へ」でそのまま紙面に戻り、×で再生を止めて戻ります。</p>
+    <p>「自動で読む」を押すと、今の場面からあとがきまで自動で進みます。ムービーの途中でも「手動へ」「自動へ」で切り替えられます。再生を続けながら紙面に戻るには「紙面へ」、止めて戻るには「×」を押してください。</p>
     <p class="deskHelp">横長の画面では表紙をめくると見開きになります。右から左へ、どちらのページでも吹き出しを押せます。ページ番号の両脇の ＋1 と −1 で、１ページずつ移れます。L キーで１ページ表示と見開きを切り替えます。</p>
     <p class="deskHelp">F キーで全画面にすると、１段ずつ拡大して読めます。↑ ↓ キーかホイールで段を送り、L キーでセリフ一覧を開閉します。「全体」で１ページを見渡せます。ムービーと全画面の紙面では、H キーで操作欄を隠せます。右下の上向きのボタンか H キーで戻せます。全画面を閉じるには Esc キーを押してください。</p>
     <p class="deskHelp"><span id="keyHint">← 進む　→ 戻る</span>（見開きでは２ページずつ）<br>Page Down で次の見開き、Page Up で前の見開きへ。スペースキーで再生・一時停止。</p>
@@ -134,7 +134,7 @@
 <dialog id="readingStyle" aria-labelledby="styleTitle">
  <form method="dialog">
   <div class="styleHeader"><h2 id="styleTitle">再生設定</h2><button aria-label="閉じる"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
-  <label for="manualStyle"><span>手動<small>吹き出しを押したとき</small></span><select id="manualStyle" aria-describedby="manualInfo"><option value="movie">ムービー → 紙面</option><option value="stay">ムービーのまま</option><option value="paper">紙面</option><option value="single">紙面で一言だけ</option></select></label>
+  <label for="manualStyle"><span>手動<small>吹き出しを押したとき</small></span><select id="manualStyle" aria-describedby="manualInfo"><option value="movie">ムービー → 紙面</option><option value="stay">ムービーのまま</option><option value="paper">紙面のまま</option><option value="single">紙面で一言だけ</option></select></label>
   <p id="manualInfo" aria-live="polite"></p>
   <label for="autoStyle"><span>自動<small>「自動で読む」を押したとき</small></span><select id="autoStyle" aria-describedby="autoInfo"><option value="movie">ムービー</option><option value="paper">紙面</option></select></label>
   <p id="autoInfo" aria-live="polite"></p>

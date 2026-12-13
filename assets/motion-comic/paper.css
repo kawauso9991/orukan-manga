@@ -558,6 +558,23 @@ body:not(.advanceRight) .pager button svg,.bookview.advanceRight .turnPair svg{t
 }
 .bubble.cued:after{opacity:1;box-shadow:inset 0 0 0 2px #ed9c26,0 0 0 1px #543309dc,0 0 9px 3px #f9bd6e8e}
 #list button.cued{color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
+/* The normal edition provides the matching wings. The animated page and
+   its hit targets stay in A4 coordinates. */
+@media(min-width:841px) and (orientation:landscape), (min-width:841px) and (pointer:fine) {
+ body[data-page="1"]:not(.wide):not(.compact) main{
+  grid-template-columns:minmax(0,min(68vw,max(340px,var(--fit)))) var(--side);
+ }
+ body[data-page="1"]:not(.wide):not(.compact) .frame{
+  background:var(--cover-wide) center / 100% 100% no-repeat;
+  box-shadow:0 8px 40px #03050b66;
+ }
+ body[data-page="1"]:not(.wide):not(.compact) #stage{
+  width:calc(100% * 2481 / 3508);
+  aspect-ratio:2481/3508;
+  margin-inline:auto;
+  box-shadow:none;
+ }
+}
 
 /* The small adjustment button shares the gold rail. The page area stays unchanged. */
 .startBar{display:flex;align-items:stretch;flex:1 1 139px;min-width:0;border-radius:9px;background:linear-gradient(115deg,#ffe3aa,#f6c16a);color:#31220f}

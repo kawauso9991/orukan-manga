@@ -23,7 +23,8 @@ import {
 import { labs, forPage, runLab } from "./labs.mjs?v=10";
 import { scene } from "./scenes.mjs?v=5";
 import { icon, esc } from "./icons.mjs?v=3";
-import { reader } from "./reader.mjs?v=6";
+import { reader } from "./reader.mjs?v=7";
+import { mountTails } from "../balloon-joins.mjs?v=1";
 import { casebook } from "./casebook.mjs";
 import { fileEntry, stageKey, quickChoice } from "./file-pages.mjs";
 let viewer, atlas, fileRoom;
@@ -250,7 +251,8 @@ function updatePaper() {
   if (art.dataset.n !== String(p)) {
     art.dataset.n = String(p);
     $("image-error").hidden = true;
-    art.src = data.src;
+    mountTails(art,p);
+    if (p !== 1) art.src = data.src;
     art.alt = "P." + p + " " + page.title;
   }
   document.title = page.title + "｜オルカンに勝てん！ P." + p;
@@ -1186,7 +1188,8 @@ function toc() {
   );
 }
 function zoom() {
-  $("zoom-img").src = book.pages[p - 1].zoom;
+  mountTails($("zoom-img"),p);
+  $("zoom-img").src = p === 1 ? art.src : book.pages[p - 1].zoom;
   $("zoom-img").alt = art.alt;
   $("magnify").showModal();
   $("zoom-inner").scrollTo(0, 0);
@@ -1508,13 +1511,21 @@ function wire() {
     viewer.key(e);
   });
   art.onerror = () => {
+    if (p === 1 && art.dataset.coverFallback !== "print") {
+      art.dataset.coverFallback = art.getAttribute("src")?.includes("cover-square") ? "portrait" : "print";
+      viewer.fit();
+      return;
+    }
     const src = book.pages[p-1].src;
     if (art.getAttribute("src") !== src) art.src = src;
     else $("image-error").hidden = false;
   };
   $("retry").onclick = () => {
     $("image-error").hidden = true;
-    art.src = book.pages[p - 1].src;
+    if (p===1) {
+      delete art.dataset.coverFallback;
+      viewer.fit();
+    } else art.src = book.pages[p - 1].src;
   };
   $("zoom-img").onerror = () => {
     if ($("zoom-img").getAttribute("src") !== art.getAttribute("src"))

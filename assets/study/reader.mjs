@@ -1,5 +1,6 @@
 import { sections, rowAt, spreadPages, advance, keyDirection, pageBox, bindTurns } from "./turns.mjs";
 import { icon } from "./icons.mjs?v=3";
+import { mountTails } from "../balloon-joins.mjs?v=1";
 
 const $ = id => document.getElementById(id);
 const px = n => n + "px";
@@ -169,6 +170,7 @@ export function reader({book,get,jump,narrow,notify,help,mateHTML,pick,offer}) {
     other.alt="P."+peer;
     if(other.dataset.n!==String(peer)){
       other.dataset.n=String(peer);
+      mountTails(other,peer);
       other.dataset.hq="";
       mate.classList.remove("broken");
       other.src=data.src;
@@ -215,18 +217,31 @@ export function reader({book,get,jump,narrow,notify,help,mateHTML,pick,offer}) {
     const minimal=narrow(), kind=mode();
     const list=sections(p), section=list[row]||list[0];
     const gutter=minimal?12:kind==="read"?32:screen?4:12;
+    // Match the original door. The note and link coordinates still belong
+    // to the central A4 image, even when the artwork continues to both sides.
+    const cover=p===1 && !peer;
+    const art=$("page");
+    const square=cover && !art.dataset.coverFallback && innerWidth>=600 &&
+      !(navigator.maxTouchPoints>0 && innerHeight>innerWidth);
+    if(cover){
+      const src=art.dataset.coverFallback==="print" ? book.pages[0].src :
+        square?"assets/orukan-cover-square-protected-web.webp":"assets/orukan-cover-A4-fullbleed-web.webp";
+      if(art.getAttribute("src")!==src)art.src=src;
+    }
+    slice.classList.toggle("square-cover",square);
     const {width:w,height:h,cut,gap}=pageBox({
       width:stage.clientWidth-gutter, height:stage.clientHeight-(minimal?4:screen?4:14),
-      vw:innerWidth,mode:kind,count:peer?2:1,section
+      vw:innerWidth,mode:cover?"fit":kind,count:peer?2:1,section,
+      ratio:square?1:cover?3508/2481:undefined
     });
     deck.style.gap=px(gap);
     slice.style.width=px(w);
     slice.style.height=px(cut);
-    paper.style.width=px(w);
+    paper.style.width=px(square?w*2481/3508:w);
     paper.style.height=px(h);
     paper.style.transform=rows()?"translateY("+(-section.top*100)+"%)":"";
     if(peer){mate.style.width=px(w);mate.style.height=px(h);quality(other,peer,w);}
-    quality($("page"),p,w);
+    if(!cover)quality($("page"),p,w);
     paper.querySelectorAll(".hot,.marker").forEach(el=>{
       const center=parseFloat(el.style.top)+(parseFloat(el.style.height)||0)/2;
       const lo=parseFloat(el.style.top)/100;
