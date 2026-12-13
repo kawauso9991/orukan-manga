@@ -212,7 +212,7 @@ select option{background:#152234}
  .compact.screen{--bar:62px;--fit:calc(100svh - var(--bar) - 4px)}
  .screen.compact main{grid-template-columns:100%;grid-template-rows:var(--fit) var(--bar);gap:0;padding:2px 0}
  .compact .spread{width:100%;max-width:none}
- .compact aside{display:flex;flex-flow:row nowrap;justify-content:center;align-items:center;height:var(--bar);padding:4px clamp(8px,1vw,24px) 0;gap:clamp(10px,1.55vw,33px);color:var(--soft);position:relative;overflow:visible}
+ .compact aside{display:flex;flex-flow:row nowrap;justify-content:center;align-items:center;height:var(--bar);padding:4px clamp(8px,1vw,24px) 0;gap:clamp(12px,calc(8vw - 90px),min(1.55vw,33px));color:var(--soft);position:relative;overflow:visible}
  .compact :is(.heading,.kicker,.transport,.tools,.rack){display:contents}
  .compact :is(.headline,#folio,.tray,.credits,.how){display:none}
  .compact .time{position:absolute;top:0;height:2px;margin:0;left:0;right:0}
@@ -225,15 +225,16 @@ select option{background:#152234}
  .compact #toggle{order:6}
  .compact #mark{order:7}
  .compact #full{order:8}
- .compact .jump{max-width:10em}
+ /* Reserve six Japanese characters even when the chapter changes. */
+ .compact .jump{flex:0 0 8.3em;justify-content:center;gap:3px;min-height:37px;letter-spacing:.025em;border:1px solid #e3b9705c;border-radius:7px;background:#f7cc820a}
+ .compact .jump:hover{background:#efc1771a;color:#fff3da}
  .compact .pager{flex:0 0 135px;gap:5px}
  .compact .tools button{font-size:14px;white-space:nowrap}
 }
 @media(min-width:841px) and (max-width:1279px){
- .compact aside{gap:12px}
+ .compact aside{gap:clamp(8px,calc(10vw - 101px),12px)}
  .compact .steps{flex:0 1 282px}
  .compact .steps button{font-size:13px;gap:.1em}
- .compact .jump{max-width:7em}
  .compact #auto{width:124px;font-size:14px}
  .compact #toggle,.compact #mark{width:35px}
  .compact :is(#toggle,#mark) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
