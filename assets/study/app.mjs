@@ -19,8 +19,8 @@ import {
   dayIndex,
   revisitPage,
   topicMatches,
-} from "./model.mjs?v=5";
-import { labs, forPage, runLab } from "./labs.mjs?v=5";
+} from "./model.mjs?v=9";
+import { labs, forPage, runLab } from "./labs.mjs?v=9";
 import { scene } from "./scenes.mjs?v=5";
 import { icon, esc } from "./icons.mjs?v=3";
 import { reader } from "./reader.mjs?v=6";
@@ -136,7 +136,7 @@ function syncHash() {
   if (atlas?.current) params.set("ref", atlas.current);
   if (fileRoom?.current) params.set("file",fileRoom.current);
   if (tab === "lab" && lab) params.set("lab", lab);
-  if (tab === "quiz") params.set("q", quizzes[qIndex].id);
+  if (tab === "quiz") { params.set("q", quizzes[qIndex].id); if (rev!=="all") params.set("set",rev); }
   if (route !== null) params.set("route", route);
   try {
     history.replaceState(null, "", "#" + params);
@@ -155,7 +155,7 @@ function fromHash() {
     r = Number(args.get("route"));
   const quiz = quizzes.findIndex((x) => x.id === args.get("q"));
   answered = false;
-  rev = "all";
+  rev = args.get("set")==="comic" && quizzes[quiz]?.comic ? "comic" : "all";
   qIndex = quiz < 0 ? dayIndex() : quiz;
   p = validPage(n) ? n : v === "quiz" ? quizzes[qIndex].page : store.p;
   route =
@@ -662,6 +662,7 @@ function labView() {
   if (!lab)
     return (
       header("数字を動かす", "9つの実験") +
+      button("revision","comic","このページから直感クイズに挑戦　全107問","row") +
       "<p>結末を予想してから、条件を変えてみよう。</p>" +
       labs.map(labLink).join("")
     );
@@ -1006,7 +1007,7 @@ function pool() {
     m.key ? [m.key] : pages[m.p - 1].keys,
   );
   return quizzes.filter((q) =>
-    rev === "pins"
+    rev === "comic" ? q.comic : rev === "pins"
       ? ks.includes(q.key)
       : rev === "wrong"
         ? Object.hasOwn(store.answers, q.id) &&
@@ -1029,6 +1030,7 @@ function quizView() {
     '<div class="chips">' +
     [
       ["all", "すべて"],
+      ["comic","漫画の順に107問"],
       ["pins", "付箋から"],
       ["wrong", "間違えた問題"],
     ]
@@ -1046,7 +1048,7 @@ function quizView() {
       : '<div class="question"><small>P.' +
         q.page +
         "　" +
-        byKey[q.key].title +
+        (q.comic ? pages[q.page-1].title : byKey[q.key].title) +
         "</small><h3>" +
         q.question +
         "</h3>" +
@@ -1081,20 +1083,26 @@ function quizView() {
             "</b><p>" +
             q.why +
             "</p></div>" +
-            action("more", "", "次の問題") +
+            action("more", "", rev === "comic" && q.page === 107 ? "最初の問題へ" : "次の問題") +
             go(q.page, "漫画へ") +
             topic(q.key)
           : "") +
         "</div>") +
-    '<h3>理解度マップ</h3><p class="fine">各テーマの最後の回答を記録します。色の付いた言葉からもう一度挑戦できます。</p>' +
+    '<h3>理解度マップ</h3><p class="fine">各問題の最後の回答を記録します。テーマを押すと間違えた問題、次に未回答の問題が開きます。</p>' +
     topics
       .map((t) => {
         const state = progress(store.answers, t.key);
+        const group = quizzes.filter(q=>q.key===t.key);
+        const solved = group.filter(q=>store.answers[q.id]===q.correct).length;
+        const wrong = group.filter(q=>Object.hasOwn(store.answers,q.id) && store.answers[q.id]!==q.correct);
+        const next = wrong[0] || group.find(q=>!Object.hasOwn(store.answers,q.id));
+        const label = !next ? "全"+solved+"問正解" : state==="未回答" ? "未回答　全"+group.length+"問" :
+          solved+"問正解／全"+group.length+"問"+(wrong.length ? "　要復習 "+wrong.length+"問" : "");
         return button(
           "question",
-          t.key,
-          t.title + "<small>" + state + "</small>",
-          "map " + (state === "正解" ? "ok" : state === "復習" ? "retry" : ""),
+          next?.id || t.key,
+          t.title + "<small>" + label + "</small>",
+          "map " + (solved && !wrong.length ? "ok" : state === "復習" ? "retry" : ""),
         );
       })
       .join("")
@@ -1348,14 +1356,14 @@ function act(cmd, key) {
       $("import-file").click();
       break;
     case "page-quiz": {
-      const choices = quizzes.filter((q) => q.page === p);
+      const choices = quizzes.filter((q) => q.page === p).sort((a,b)=>Number(!!b.comic)-Number(!!a.comic));
       if (choices.length < 2)
         act("question", choices[0]?.id || current().keys[0]);
       else
         openDialog(
           "P." + p + " の問題",
           choices
-            .map((q) => button("question", q.id, q.question, "row"))
+            .map((q) => button("question", q.id, (q.comic ? "この場面　" : "") + q.question, "row"))
             .join(""),
         );
       break;
@@ -1367,10 +1375,11 @@ function act(cmd, key) {
         break;
       }
       tab = "quiz";
-      rev = "all";
+      rev = quizzes[j].comic ? "comic" : "all";
       term = "";
       answered = false;
       qIndex = j;
+      if (rev === "comic" && p !== quizzes[j].page) { route=null; p=quizzes[j].page; visit(); break; }
       updatePaper();
       draw(true);
       break;
@@ -1383,15 +1392,17 @@ function act(cmd, key) {
       break;
     case "revision":
       tab = "quiz";
+      term = "";
       rev = key;
       answered = false;
       qIndex =
-        key === "all" ? dayIndex() : Math.max(0, quizzes.indexOf(pool()[0]));
+        key === "all" ? dayIndex() : key === "comic" ? quizzes.findIndex(q=>q.comic && q.page===p) : Math.max(0, quizzes.indexOf(pool()[0]));
       draw(true);
       break;
     case "more": {
       const seq = pool().map((q) => quizzes.indexOf(q));
       qIndex = seq.find((j) => j > qIndex) ?? seq[0] ?? dayIndex();
+      if (rev === "comic") { route=null; p=quizzes[qIndex].page; visit(); break; }
       answered = false;
       draw(true);
       break;

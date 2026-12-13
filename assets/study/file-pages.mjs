@@ -65,7 +65,7 @@ export function quickChoice(store, page) {
       page,
       key: k,
       prior,
-      action: prior ? "見返す" : shortTitles[k],
+      action: prior ? "見返す" : shortTitles[k] || prompts[k].short,
       label: prior ? prompts[k].title + "の記録を読む" : prompts[k].cue,
     };
   }
@@ -100,8 +100,8 @@ export function fileEntry(store, p, global = false) {
       : p === 52 && !global
         ? "三冊目のファイルを開く"
         : records.length
-          ? records.length + "件の記録を見る・冊子にする"
-          : "最初の一枚を残す"
+          ? records.length + "件の記録・タイプ診断・冊子"
+          : "記録と投資家タイプ診断"
     : previous
       ? prompts[k].title
       : prompts[k].cue;
@@ -145,7 +145,7 @@ export function promptPage(book, k, store) {
     ${photo(book, k)}
       <div class="filing-id">${label(q.page)}　／　${existing ? existing + 1 + "回目" : "最初の一枚"}</div>
       <h2>${esc(q.title)}</h2>
-      <p class="letter-lead">${esc(q.lead)}</p>
+      <p class="letter-lead">${lenses[k]?"【正解なし・タイプ診断】 ":""}${esc(q.lead)}</p>
     </div></aside>
     <div class="case-paper">
       <form id="filing-form">
@@ -163,7 +163,7 @@ export function promptPage(book, k, store) {
 const related = {
   line: "test",
   reserve: "cash",
-  order: "drawdown",
+  order: "drawdown", speed:"leverage", desk:"impact", pairing:"diversify", slope:"sharpe",
   crowd: "paths",
 };
 const reread = {
@@ -211,7 +211,7 @@ export function entryPage(book, r, store, fresh) {
       <div class="case-more">
         ${related[k] ? `<button data-lab="${related[k]}" data-lab-page="${page}">${icon("lab")}実験へ</button>` : ""}
         ${more && hasPage(store, more) ? `<button data-page="${more}">${icon("book")}${label(more)} と読み比べる</button>` : ""}
-        <button data-archive>${icon("file")}記録を全部見る</button>
+        <button data-archive>${icon("file")}記録・タイプ診断</button>
       </div>
       <div class="entry-date"><time datetime="${new Date(r.at).toISOString()}">${stamp(r.at)}</time>
         <button data-discard="${r.id}">この記録を削除</button></div>
@@ -254,9 +254,10 @@ export function indexPage(book, store) {
       ${volume(book, store) || folderIcon()}
     </div>
     <div class="case-commands">
-      <strong>${filled} <small>/ 9 場面</small>　${n ? `${n}件の記録` : ""}</strong>
+      <strong>${filled} <small>/ ${kinds.length} 場面</small>　${n ? `${n}件の記録` : ""}</strong>
       ${n ? `<button class="file-main" data-print>${icon("download")}自分の一冊を作る</button>` : ""}
     </div>
+    ${portrait(records)}
     <div class="file-cards">
       ${kinds
         .map((k) => {
@@ -274,7 +275,7 @@ export function indexPage(book, store) {
           <button ${r ? `data-review="${r.id}"` : available ? `data-new="${k}"` : `data-page="${page}"`}>
             <span class="card-picture">${available ? crop(book, page, strip) : icon("book")}</span>
             <span><small>${label(page)}　${sealed ? "封入済み" : r ? rows.length + "件" : available ? "書き込む" : "漫画を開く"}</small>
-            <strong>${available ? title : hints[k]}</strong>
+            <strong>${available ? title : hints[k] || "あなたなら？"}</strong>
             <span>${esc(sealed ? "封筒を開けて見返す" : r ? choice(r) : available ? cue : "このページから読む")}</span></span>${icon("right")}
           </button>
         </article>`;
@@ -283,4 +284,39 @@ export function indexPage(book, store) {
     </div>
     <p class="file-guide">記録はこのブラウザに保存されます。「付箋」の書き出しで別の端末に移せます。共有リンクに、あなたの答えやメモは含まれません。</p>
   </section>`;
+}
+
+// Scores describe choices in the story only. Never grade the knowledge quizzes.
+const traits = [
+  ["検証ノートの探偵","条件や証拠を確かめる選択が多めです。調べるのをどこで終えるかも、先に決めておくといいですね。"],
+  ["締め切りの番人","足りなくなる日や、困った場面から考えていますね。余裕が残ったら、そのお金の役目も考えてみてください。"],
+  ["食卓を守る人","時間や家族との約束を数字の隣に置きましたね。その約束を守るために必要な額も書けますか？"],
+  ["一週間だけの王様","景気のいい数字に目が行きますね。王冠はお似合いです。……ところで、負けた週の表はどちらに？"],
+];
+const lenses = { phone:[1,1,0,1], night:[2,0,2,0], deadline:[1,1,0,1], table:[2,1,0,2] };
+for (const k of kinds) if (prompts[k].traits) lenses[k]=prompts[k].traits;
+export function profile(records, pick=last) {
+  const entries=kinds.filter(k=>lenses[k]).map(k=>pick(records,k)).filter(Boolean);
+  const counts=traits.map(()=>0);
+  for (const r of entries) counts[lenses[r.kind][r.value]]++;
+  const winners=traits.filter((_,i)=>counts[i]===Math.max(...counts));
+  return {entries, counts, winners};
+}
+function portrait(records) {
+  const now=profile(records), before=profile(records,first);
+  const changed=now.entries.filter((r,i)=>r.value!==before.entries[i].value);
+  const title=p=>p.winners.map(t=>t[0]).join(" × ");
+  const head='<h3>怜先生の投資家タイプ診断</h3>';
+  const left=kinds.filter(k=>lenses[k]&&!first(records,k));
+  const next=left.length?'<button class="file-light" data-page="'+prompts[left[0]].page+'">'+label(prompts[left[0]].page)+' で次の場面を読む</button>':'';
+  if(now.entries.length<3) return '<section class="portrait">'+head+'<p>あなたならどうする？　選び方を比べるにはあと'+(3-now.entries.length)+'場面。クイズの正答率は使いません。</p>'+next+'</section>';
+  return `<section class="portrait">${head}
+    <small>最新の選択　／　${now.entries.length}場面</small>
+    <h2>${title(now)}</h2>
+    ${now.winners.map(([,msg])=>'<p>「'+msg+'」</p>').join("")}
+    <details><summary>選んだ答えと、最初からの変化を見る（${changed.length}件変更）</summary>
+    <p>同じ場面での最初の選択　／　${title(before)}</p>
+    <p>検証 ${now.counts[0]}　備え ${now.counts[1]}　暮らし ${now.counts[2]}　勢い ${now.counts[3]}</p>
+    ${now.entries.map((r,i)=>'<button class="file-light" data-review="'+r.id+'">'+label(prompts[r.kind].page)+'　'+(changed.includes(r)?esc(choice(before.entries[i]))+' → ':'')+esc(choice(r))+'（'+["検証","備え","暮らし","勢い"][lenses[r.kind][r.value]]+'）</button>').join("")}
+    <p>各場面の選択を一票として集計し、最多の傾向を表示します。同数なら両方が残ります。クイズや金額の予想は含みません。漫画の中での遊びで、実際の投資適性を判定するものではありません。</p></details>${next}</section>`;
 }

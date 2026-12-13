@@ -9,7 +9,7 @@ export function comicLink(n) {
   return "https://kawauso9991.github.io/orukan-manga/learn.html#p=" + n;
 }
 export function pdfFile(sheets) {
-  if (!sheets.length || sheets.length > 10) throw RangeError();
+  if (!sheets.length || sheets.length > 19) throw RangeError();
   const parts = [],
     offsets = [0],
     encoder = new TextEncoder();

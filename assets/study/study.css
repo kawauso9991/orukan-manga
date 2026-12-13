@@ -1226,3 +1226,20 @@ body:has(dialog[open]) {
     transition: none !important;
   }
 }
+
+/* Study experiments and the reader's casebook */
+#experiment .reveal,.archive-page .portrait {
+  margin:1rem 0;padding:0 1rem;background:#e8f3ed;color:#14372f;
+  border:1px solid #9cbfb5;border-radius:12px;overflow-wrap:anywhere;
+}
+.reveal summary,.portrait summary {padding:14px 0;font-weight:700;cursor:pointer;color:#075c54}
+.reveal[open] summary {border-bottom:1px solid #9cbfb5}
+.reveal .branches svg {width:100%;display:block}
+#experiment .letters {display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:12px}
+.letters span {padding:6px 0;text-align:center;color:#843f24;border:1px solid #d8b783;border-radius:4px;background:#fff5dd;font-size:clamp(12px,1.1vw,16px)}
+.archive-page .portrait {padding:16px;line-height:1.65}
+.portrait :is(h2,h3,p) {margin:.4em 0}
+.portrait .file-light {white-space:normal;text-align:left;max-width:100%;height:auto;margin:4px 4px 4px 0;min-height:44px}
+.portrait details .file-light {display:block;width:100%}
+
+.map small { flex:0 0 auto; max-width:55%; text-align:right; font-size:14px }

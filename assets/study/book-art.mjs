@@ -20,6 +20,7 @@ const l = 42,
   w = r - l;
 const number = (n) => String(n).padStart(2, "0");
 const questions = {
+  ...Object.fromEntries(Object.entries(prompts).map(([k,q])=>[k,[q.cue,"最初と違う答えを選ぶなら、どんなとき？"]])),
   phone: ["お客様に最初に何を聞く？", "もう一つ、質問できるとしたら？"],
   line: ["青い線の続きをどう描いた？", "先を知らなくても、同じ線を描ける？"],
   night: [
@@ -208,7 +209,7 @@ export function cover(records, image, title, edition) {
       w - 20,
     );
   }
-  const top = 584;
+  const top = n>10 ? 563 : 584;
   rule(top - 20, "#a09e87", 56, r - 56);
   text("収 録 し た 場 面", 56, top + 7, 15, gold, 600);
   text("ページ番号から漫画へ", r, top + 7, 13, "#c4d3d5", 500, "right");
@@ -216,10 +217,10 @@ export function cover(records, image, title, edition) {
   for (let i = 0; i < n; i++) {
     const q = prompts[records[i].kind],
       x = i < split ? 56 : 323,
-      y = top + 48 + (i % split) * 36;
+      y = top + 41 + (i % split) * (n>10?24:36);
     text(label(q.page), x, y, 16, gold, 700);
     text(q.title, x + 52, y, 17, bg, 550, "left", body, 198);
-    link(q.page, [x, y - 16, 248, 32]);
+    link(q.page, [x, y - 15, 248, n>10?23:32]);
   }
   rule(H - 59, "#a09e87", 56, r - 56);
   text("漫画　kawauso", 56, H - 32, 15, bg, 650);
