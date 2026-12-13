@@ -154,3 +154,72 @@
   .reading-screen .try-leaf:not(.paired) span { display:none; }
   .reading-screen .try-leaf.paired .ic { display:none; }
 }
+
+/* A spread uses the full width. Both sets of controls sit below the artwork. */
+@media (min-width:851px) {
+  .reading-screen #shell[data-paper=spread] .sheet {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: minmax(0,1fr) auto;
+  }
+  .reading-screen #shell[data-paper=spread] #stage { grid-area:1/1/2/-1; }
+  .reading-screen #shell[data-paper=spread] :is(.tools,#strip) {
+    grid-row:2;
+    flex-direction:row;
+    align-items:center;
+    padding:5px 7px;
+    gap:6px;
+    background:#172532;
+    border-top:1px solid #30404c;
+  }
+  .reading-screen #shell[data-paper=spread] .tools { justify-content:safe end; }
+  .reading-screen #shell[data-paper=spread] #strip { justify-content:safe start; }
+  .reading-screen #shell[data-paper=spread] #paper-sizes {
+    flex-direction:row; padding:0; width:auto; gap:1px; flex:none;
+  }
+  .reading-screen #shell[data-paper=spread] :is(.tools,#strip) button {
+    flex-direction:row; min-height:38px; width:auto; padding:4px 7px; gap:4px;
+  }
+  .reading-screen #shell[data-paper=spread] .tools .try-leaf span { white-space:nowrap; }
+  .reading-screen #shell[data-paper=spread] #strip label { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+  .reading-screen #shell[data-paper=spread] #num { color:var(--ink); }
+  .reading-screen #shell[data-paper=spread] #slider {
+    display:block; writing-mode:horizontal-tb; min-height:28px; height:28px;
+    flex:1 1 160px; min-width:40px; max-width:300px;
+  }
+  .reading-screen #shell[data-paper=spread] #strip :is(#prev,#next) { border-radius:8px; }
+  .reading-screen #shell[data-paper=spread] #strip :is(#toggle-aside,#full-view) span { display:block; font-size:13px; }
+  @container (max-width:1120px) {
+    .reading-screen #shell[data-paper=spread] :is(.tools,#strip) { gap:3px; padding:4px; }
+    .reading-screen #shell[data-paper=spread] :is(.tools,#strip) button { padding-inline:4px; }
+    .reading-screen #shell[data-paper=spread] .tools .try-leaf.paired .ic { display:none; }
+  }
+  @container (max-width:949px) {
+    .reading-screen #shell[data-paper=spread] :is(.tools,#strip) {
+      grid-column:1/-1; grid-row:auto; justify-content:safe center;
+    }
+    .reading-screen #shell[data-paper=spread] .tools { padding-bottom:0; }
+    .reading-screen #shell[data-paper=spread] #strip { border-top:0; }
+  }
+  @container (max-width:500px) {
+    .reading-screen #shell[data-paper=spread] .tools :is(.try-leaf,#toc) .ic { display:none; }
+    .reading-screen #shell[data-paper=spread] .tools .try-leaf.paired span { font-size:10px; }
+    .reading-screen #shell[data-paper=spread] #strip #toggle-aside .ic { display:none; }
+  }
+}
+
+/* Use the same two states on the light toolbar and the dark full-screen bar. */
+@media (min-width:851px) {
+  #shell #strip #toggle-aside {
+    background:var(--teal); color:white; border:1px solid #57bbaa;
+    border-radius:8px; font-weight:700; transition:none;
+  }
+  #shell #strip #toggle-aside[aria-expanded=false] {
+    background:#f5cc82; color:var(--night); border-color:#bc8736;
+  }
+  #shell #strip #toggle-aside:hover { filter:brightness(1.12); }
+  #shell #strip #toggle-aside:focus-visible { outline:3px solid #da7524; }
+  .reading-screen #shell:not([data-paper=spread]) #strip #toggle-aside {
+    width:100%; padding-inline:0;
+  }
+  #shell[data-paper=spread] #strip #toggle-aside span { display:block; }
+}

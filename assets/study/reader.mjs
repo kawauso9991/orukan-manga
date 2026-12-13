@@ -71,6 +71,8 @@ export function reader({book,get,jump,narrow,notify,help,mateHTML,pick,offer}) {
     resizeSide(e.key==="Home"?1:e.key==="End"?innerWidth:n+(e.key==="ArrowLeft"?28:-28));
   };
   function panel(open){
+    const keepPosition = p && !narrow() && folded === open && mode() === "read";
+    const y = keepPosition ? center() : 0;
     folded=!open && !narrow();
     if (folded && $("companion").contains(document.activeElement)) side.focus({preventScroll:true});
     shell.classList.toggle("side-closed",folded);
@@ -79,6 +81,7 @@ export function reader({book,get,jump,narrow,notify,help,mateHTML,pick,offer}) {
     side.setAttribute("aria-label",side.title);
     side.lastElementChild.textContent=folded?"解説を開く":"解説を隠す";
     if(p)fit();
+    if(keepPosition)restoreY(y);
   }
   function select(which){
     const y=center();
@@ -350,6 +353,6 @@ export function reader({book,get,jump,narrow,notify,help,mateHTML,pick,offer}) {
   bindTurns({stage,state,next,turn,step,narrow,locked});
   new ResizeObserver(fit).observe(stage);
   window.addEventListener("resize",onSize);
-  return {paint,fit,key,focusAt,refreshOffers:()=>offer(p,peer),openPanel:()=>{if(folded)panel(true);},refresh:()=>{if(p)paint();},
+  return {paint,fit,key,focusAt,refreshOffers:()=>offer(p,peer),openPanel:()=>{if(folded)panel(true);},closePanel:()=>panel(false),refresh:()=>{if(p)paint();},
     snapshot:()=>row,restore:i=>{if(rows()&&sections(p)[i])moveRow(i);}};
 }

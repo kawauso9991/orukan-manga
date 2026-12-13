@@ -23,7 +23,7 @@ import {
 import { labs, forPage, runLab } from "./labs.mjs?v=5";
 import { scene } from "./scenes.mjs?v=5";
 import { icon, esc } from "./icons.mjs?v=3";
-import { reader } from "./reader.mjs?v=5";
+import { reader } from "./reader.mjs?v=6";
 import { casebook } from "./casebook.mjs";
 import { fileEntry, stageKey, quickChoice } from "./file-pages.mjs";
 let viewer, atlas, fileRoom;
@@ -477,19 +477,18 @@ function placeReturn() {
 }
 function drawReturn() {
   const bar = $("art-return");
-  bar.classList.toggle("mobile-only", tab !== "page");
-  if (tab !== "page") {
-    // Leave the current exercise, notes or search intact.
-    bar.innerHTML = button("view-art", p, icon("up") + "漫画 P." + p + " に戻る", "mobile-return");
-  } else if (term) {
+  // Closing the companion preserves its contents. Returning to a specific
+  // marker is a separate action, also used by the phone's single button.
+  let html = button("view-art", p, icon("left") + "漫画に戻る", "mobile-return");
+  if (tab === "page" && term) {
     const number = current().areas.findIndex(a => a.key === term);
     const label = store.hints && number >= 0
       ? "P." + p + " の " + (number + 1) + " 番に戻る"
       : "漫画 P." + p + " に戻る";
-    bar.innerHTML = button("art", term, icon("left") + label, "back");
-  } else {
-    bar.replaceChildren();
+    html += button("art", term, icon("left") + label,
+      store.hints && number >= 0 ? "back" : "back unmarked");
   }
+  bar.innerHTML = html;
 }
 function showTerm() {
   const t = byKey[term], entry = scene(p, term);
@@ -1249,6 +1248,10 @@ function act(cmd, key) {
       changeTab(key);
       break;
     case "view-art":
+      if (!isNarrow()) {
+        viewer.closePanel();
+        break;
+      }
       window.scrollTo(0, 0);
       $("zoom").focus({ preventScroll: true });
       break;
